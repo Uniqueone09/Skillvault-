@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>SkillVault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#F4F6FB;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#DDE1EE;border-radius:2px}
+input,select,textarea,button{font-family:'Plus Jakarta Sans',sans-serif}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{transform:scale(.93);opacity:0}70%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
+#root{max-width:430px;margin:0 auto;min-height:100vh;background:#F4F6FB;position:relative;overflow-x:hidden}
+.screen{padding:60px 20px 100px;animation:fadeUp .4s ease}
+.card{background:#fff;border-radius:20px;border:1px solid #E8ECF6;box-shadow:0 2px 8px rgba(13,27,42,.05)}
+.btn{width:100%;padding:15px 20px;border-radius:13px;font-size:15px;font-weight:700;cursor:pointer;border:none;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){filter:brightness(.93)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:#2563EB;color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.28)}
+.btn-secondary{background:#F4F6FB;color:#4A5568;border:1.5px solid #E8ECF6!important}
+.btn-ghost{background:transparent;color:#2563EB;border:1.5px solid #BFDBFE!important}
+.btn-success{background:#DCFCE7;color:#15803D;border:1.5px solid #86EFAC!important}
+.btn-purple{background:#F5F3FF;color:#7C3AED;border:1.5px solid #DDD6FE!important}
+.btn-danger{background:#FEF2F2;color:#DC2626;border:1.5px solid #FECACA!important}
+.btn-small{padding:11px 18px!important;font-size:13px!important}
+.inp{width:100%;padding:15px 18px;border-radius:14px;border:1.5px solid #E8ECF6;background:#F4F6FB;font-size:15px;color:#0D1B2A;outline:none;transition:border-color .2s}
+.inp:focus{border-color:#2563EB}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid #E8ECF6;display:flex;justify-content:space-around;align-items:center;padding:10px 0 22px;z-index:200;box-shadow:0 -4px 20px rgba(0,0,0,.06)}
+.nav-tab{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:4px 14px}
+.nav-icon{font-size:19px;transition:color .2s}
+.nav-label{font-size:10px;font-weight:700;transition:color .2s}
+.back-btn{width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid #E8ECF6;cursor:pointer;font-size:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#4A5568}
+.bar-wrap{height:5px;background:#E8ECF6;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .9s ease}
+.spinner-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:56px 24px}
+.spinner{width:38px;height:38px;border-radius:50%;border:3px solid #E8ECF6;border-top-color:#2563EB;animation:spin .75s linear infinite}
+.pill{padding:4px 12px;border-radius:99px;font-size:11px;font-weight:700}
+.topic-chip{padding:9px 16px;border-radius:99px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:1.5px solid #E8ECF6;background:#F4F6FB;color:#4A5568}
+.topic-chip.on{background:#2563EB;color:#fff;border-color:#2563EB}
+.overlay{position:fixed;inset:0;z-index:500;background:rgba(13,27,42,.5);backdrop-filter:blur(5px);display:flex;align-items:flex-end;animation:fadeIn .2s ease}
+.sheet{width:100%;max-width:430px;margin:0 auto;background:#fff;border-radius:26px 26px 0 0;max-height:92vh;display:flex;flex-direction:column;animation:slideUp .3s cubic-bezier(.32,.72,0,1);box-shadow:0 -16px 56px rgba(13,27,42,.2)}
+.sheet-body{flex:1;overflow-y:auto;padding:22px}
+.progress-dots{display:flex;justify-content:center;gap:6px;margin-top:20px}
+.dot{height:6px;border-radius:99px;cursor:pointer;transition:all .25s}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────────────────────
+const C={
+  bg:"#F4F6FB",surface:"#fff",border:"#E8ECF6",
+  strong:"#15803D",strongBg:"#DCFCE7",strongBd:"#86EFAC",
+  mid:"#2563EB",midBg:"#EFF6FF",midBd:"#BFDBFE",
+  weak:"#DC2626",weakBg:"#FEF2F2",weakBd:"#FECACA",
+  amber:"#B45309",amberBg:"#FFFBEB",amberBd:"#FDE68A",
+  text:"#0D1B2A",text2:"#4A5568",text3:"#94A3B8",
+  brand:"#2563EB",brandDark:"#1D4ED8",brandLight:"#EFF6FF",
+  purple:"#7C3AED",purpleBg:"#F5F3FF",purpleBd:"#DDD6FE",
+};
+
+// ── App State ──────────────────────────────────────────────────────────────────
+let STATE={
+  user:null,
+  screen:"dashboard",
+  skills:[],
+  currentSkill:null,
+  testResult:null,
+};
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+function calcStrength(sk){
+  const hrs=(Date.now()-sk.lastPracticed)/3600000;
+  const dm=sk.difficulty==="Hard"?0.65:sk.difficulty==="Medium"?1.0:1.5;
+  const hl=24*dm*(sk.confidence/10)*2.2;
+  return Math.max(3,Math.round(sk.baseStrength*Math.pow(0.5,hrs/hl)));
+}
+const sLabel=s=>s>=70?"Strong":s>=40?"Fading":"Weak";
+const sColor=s=>s>=70?C.strong:s>=40?C.amber:C.weak;
+const sBg=s=>s>=70?C.strongBg:s>=40?C.amberBg:C.weakBg;
+const sBd=s=>s>=70?C.strongBd:s>=40?C.amberBd:C.weakBd;
+
+function go(screen){
+  STATE.screen=screen;
+  render();
+}
+
+function el(tag,attrs={},children){
+  const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs)){
+    if(k==="style"&&typeof v==="object"){Object.assign(e.style,v);}
+    else if(k.startsWith("on")&&typeof v==="function"){e.addEventListener(k.slice(2).toLowerCase(),v);}
+    else if(k==="className"){e.className=v;}
+    else{e.setAttribute(k,v);}
+  }
+  const kids=children==null?[]:(Array.isArray(children)?children:[children]);
+  for(const c of kids){
+    if(c==null||c===false||c===undefined)continue;
+    if(typeof c==="string"||typeof c==="number")e.appendChild(document.createTextNode(String(c)));
+    else if(c instanceof Node)e.appendChild(c);
+  }
+  return e;
+}
+
+// ── AI call ────────────────────────────────────────────────────────────────────
+const WORKER_URL = "https://dawn-violet-730e.qwerty123456zxy.workers.dev/"; // e.g. https://skillvault-proxy.yourname.workers.dev
+
+async function callAI(prompt){
+  const fullPrompt="Return only valid JSON, no markdown fences, no explanation.\n\n"+prompt;
+  const r=await fetch(WORKER_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt:fullPrompt})
+  });
+  const d=await r.json();
+  const txt=d.text||"{}";
+  return JSON.parse(txt.replace(/```json|```/g,"").trim());
+}
+
+// ── UI Primitives ──────────────────────────────────────────────────────────────
+function makeCard(style={},children=[]){
+  const d=el("div",{className:"card"});
+  Object.assign(d.style,style);
+  children.forEach(c=>{if(c)d.appendChild(c);});
+  return d;
+}
+
+function makeBtn(text,cls,onClick,style={}){
+  const b=el("button",{className:`btn ${cls}`,onClick});
+  Object.assign(b.style,style);
+  if(typeof text==="string")b.textContent=text;
+  else b.appendChild(text);
+  return b;
+}
+
+function makeSpinner(text){
+  const w=el("div",{className:"spinner-wrap"});
+  w.appendChild(el("div",{className:"spinner"}));
+  if(text)w.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,fontWeight:"500",textAlign:"center",lineHeight:"1.6"}},text.split("\n")));
+  return w;
+}
+
+function makePill(s,label){
+  const p=el("span",{className:"pill"});
+  p.textContent=label||sLabel(s);
+  Object.assign(p.style,{background:sBg(s),color:sColor(s)});
+  return p;
+}
+
+function makeBar(val){
+  const wrap=el("div",{className:"bar-wrap"});
+  const fill=el("div",{className:"bar-fill",style:{width:`${val}%`,background:sColor(val)}});
+  wrap.appendChild(fill);
+  return wrap;
+}
+
+function makeStrengthRing(val,size=72){
+  const ns=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  ns.setAttribute("width",size);ns.setAttribute("height",size);
+  ns.style.transform="rotate(-90deg)";ns.style.flexShrink="0";
+  const r=size/2-6,c=2*Math.PI*r,col=sColor(val);
+  const bg=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  bg.setAttribute("cx",size/2);bg.setAttribute("cy",size/2);bg.setAttribute("r",r);
+  bg.setAttribute("fill","none");bg.setAttribute("stroke",C.border);bg.setAttribute("stroke-width","5.5");
+  const fg=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  fg.setAttribute("cx",size/2);fg.setAttribute("cy",size/2);fg.setAttribute("r",r);
+  fg.setAttribute("fill","none");fg.setAttribute("stroke",col);fg.setAttribute("stroke-width","5.5");
+  fg.setAttribute("stroke-dasharray",`${c*val/100} ${c}`);fg.setAttribute("stroke-linecap","round");
+  fg.style.transition="stroke-dasharray 1s ease";
+  const txt=document.createElementNS("http://www.w3.org/2000/svg","text");
+  txt.setAttribute("x",size/2);txt.setAttribute("y",size/2);
+  txt.setAttribute("text-anchor","middle");txt.setAttribute("dominant-baseline","central");
+  txt.style.transform=`rotate(90deg)`;txt.style.transformOrigin=`${size/2}px ${size/2}px`;
+  txt.style.fill=col;txt.style.fontSize="14px";txt.style.fontWeight="800";
+  txt.style.fontFamily="'Plus Jakarta Sans',sans-serif";txt.textContent=`${val}%`;
+  ns.appendChild(bg);ns.appendChild(fg);ns.appendChild(txt);
+  return ns;
+}
+
+function makeBackBtn(onClick){
+  return el("button",{className:"back-btn",onClick},"←");
+}
+
+// ── Bottom Nav ─────────────────────────────────────────────────────────────────
+function makeBottomNav(){
+  const nav=el("nav",{className:"bottom-nav"});
+  const tabs=[{id:"dashboard",icon:"⊞",label:"Home"},{id:"skills",icon:"◈",label:"Skills"},{id:"add",icon:"+",label:"Add",isAdd:true},{id:"profile",icon:"◎",label:"Profile"}];
+  tabs.forEach(t=>{
+    if(t.isAdd){
+      const btn=el("button",{className:"nav-tab",onClick:()=>go("add")});
+      const plus=el("div",{style:{width:"46px",height:"46px",borderRadius:"15px",background:C.brand,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"22px",color:"#fff",boxShadow:"0 4px 14px rgba(37,99,235,.38)"}},"+"     );
+      btn.appendChild(plus);nav.appendChild(btn);
+    } else {
+      const active=["dashboard","skills","profile"].includes(STATE.screen)&&STATE.screen===t.id;
+      const btn=el("button",{className:"nav-tab",onClick:()=>go(t.id)});
+      const icon=el("span",{className:"nav-icon",style:{color:active?C.brand:C.text3}},t.icon);
+      const label=el("span",{className:"nav-label",style:{color:active?C.brand:C.text3}},t.label);
+      btn.appendChild(icon);btn.appendChild(label);nav.appendChild(btn);
+    }
+  });
+  return nav;
+}
+
+// ── Login Screen ───────────────────────────────────────────────────────────────
+function renderLogin(){
+  const root=document.getElementById("root");
+  root.innerHTML="";
+  const wrap=el("div",{style:{minHeight:"100vh",background:"linear-gradient(160deg,#EFF6FF 0%,#F4F6FB 60%)",display:"flex",flexDirection:"column",justifyContent:"center",padding:"40px 24px"}});
+  const anim=el("div",{style:{animation:"fadeUp .55s ease"}});
+
+  // Header
+  const hdr=el("div",{style:{textAlign:"center",marginBottom:"40px"}});
+  const logo=el("div",{style:{width:"72px",height:"72px",borderRadius:"24px",background:C.brand,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"34px",margin:"0 auto 18px",boxShadow:"0 10px 28px rgba(37,99,235,.32)"}},"🧠");
+  const h1=el("h1",{style:{fontSize:"32px",fontWeight:"800",color:C.text,letterSpacing:"-1px"}},"SkillVault");
+  const sub=el("p",{style:{fontSize:"15px",color:C.text3,marginTop:"8px"}},"Track, predict & never forget");
+  hdr.appendChild(logo);hdr.appendChild(h1);hdr.appendChild(sub);
+
+  // Card
+  const card=makeCard({maxWidth:"400px",margin:"0 auto"});
+  const inner=el("div",{style:{padding:"32px 24px"}});
+  const cardH=el("h2",{style:{fontSize:"20px",fontWeight:"800",color:C.text,marginBottom:"22px"}},"Sign In");
+
+  const emailInp=el("input",{className:"inp",type:"email",placeholder:"Email address"});
+  const passInp=el("input",{className:"inp",type:"password",placeholder:"Password"});
+  const errP=el("p",{style:{fontSize:"13px",color:C.weak,textAlign:"center",display:"none"}});
+
+  function submit(){
+    const email=emailInp.value.trim(),pass=passInp.value;
+    if(!email.includes("@")){errP.textContent="Enter a valid email";errP.style.display="block";return;}
+    if(pass.length<4){errP.textContent="Password must be 4+ characters";errP.style.display="block";return;}
+    STATE.user={email,name:email.split("@")[0]};
+    STATE.screen="dashboard";render();
+  }
+  passInp.addEventListener("keydown",e=>{if(e.key==="Enter")submit();});
+
+  const signBtn=makeBtn("Sign In →","btn-primary",submit,{marginTop:"6px"});
+  const hint=el("p",{style:{textAlign:"center",fontSize:"12px",color:C.text3,marginTop:"18px"}},"Any email + 4-char password works");
+
+  const col=el("div",{style:{display:"flex",flexDirection:"column",gap:"13px"}});
+  col.appendChild(emailInp);col.appendChild(passInp);col.appendChild(errP);col.appendChild(signBtn);
+  inner.appendChild(cardH);inner.appendChild(col);inner.appendChild(hint);
+  card.appendChild(inner);anim.appendChild(hdr);anim.appendChild(card);wrap.appendChild(anim);root.appendChild(wrap);
+}
+
+// ── Dashboard ──────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  const root=document.getElementById("root");root.innerHTML="";
+  const screen=el("div",{className:"screen"});
+
+  // Header
+  const hdrDiv=el("div",{style:{marginBottom:"26px"}});
+  hdrDiv.appendChild(el("p",{style:{fontSize:"12px",fontWeight:"600",color:C.text3,letterSpacing:".5px"}},"Good day 👋"));
+  hdrDiv.appendChild(el("h1",{style:{fontSize:"27px",fontWeight:"800",color:C.text,letterSpacing:"-.6px",marginTop:"3px"}},"Dashboard"));
+  screen.appendChild(hdrDiv);
+
+  const enriched=STATE.skills.map(s=>({...s,_s:calcStrength(s)})).sort((a,b)=>a._s-b._s);
+  const avg=enriched.length?Math.round(enriched.reduce((a,s)=>a+s._s,0)/enriched.length):0;
+  const weak=enriched.filter(s=>s._s<40).length;
+
+  if(STATE.skills.length>0){
+    const statsGrid=el("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"10px",marginBottom:"22px"}});
+    [{l:"Skills",v:STATE.skills.length,c:C.brand},{l:"Avg Strength",v:`${avg}%`,c:sColor(avg)},{l:"Need Review",v:weak,c:C.weak}].forEach(x=>{
+      const card=makeCard();
+      const inner=el("div",{style:{padding:"16px 12px",textAlign:"center"}});
+      inner.appendChild(el("div",{style:{fontSize:"20px",fontWeight:"800",color:x.c}},x.v));
+      inner.appendChild(el("div",{style:{fontSize:"10px",color:C.text3,fontWeight:"600",marginTop:"3px",lineHeight:"1.4"}},x.l));
+      card.appendChild(inner);statsGrid.appendChild(card);
+    });
+    screen.appendChild(statsGrid);
+  }
+
+  if(enriched.length===0){
+    const empty=makeCard();
+    const inner=el("div",{style:{padding:"52px 24px",textAlign:"center"}});
+    inner.appendChild(el("div",{style:{fontSize:"52px",marginBottom:"16px"}},"📚"));
+    inner.appendChild(el("h3",{style:{fontSize:"19px",fontWeight:"800",color:C.text,marginBottom:"10px"}},"No skills yet"));
+    inner.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,lineHeight:"1.65",marginBottom:"26px"}},"Add your first skill — AI generates topics, tests, and personalized revision notes."));
+    inner.appendChild(makeBtn("+ Add Your First Skill","btn-primary",()=>go("add")));
+    empty.appendChild(inner);screen.appendChild(empty);
+  } else {
+    if(weak>0){
+      const warn=el("div",{style:{padding:"14px 18px",borderRadius:"14px",marginBottom:"18px",background:C.weakBg,border:`1px solid ${C.weakBd}`,display:"flex",gap:"12px",alignItems:"center"}});
+      warn.appendChild(el("span",{style:{fontSize:"20px"}},"⚠️"));
+      const wd=el("div");
+      wd.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.weak}},`${weak} skill${weak>1?"s":""} need urgent revision`));
+      wd.appendChild(el("p",{style:{fontSize:"12px",color:"#EF4444"}},"Tap Revise to get AI notes"));
+      warn.appendChild(wd);screen.appendChild(warn);
+    }
+    const list=el("div",{style:{display:"flex",flexDirection:"column",gap:"12px"}});
+    enriched.forEach((sk,i)=>{
+      const card=makeCard({cursor:"pointer",border:sk._s<40?`1.5px solid ${C.weakBd}`:`1px solid ${C.border}`,animation:`fadeUp .4s ease ${i*.06}s both`});
+      const inner=el("div",{style:{padding:"20px"}});
+      const row=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"14px"}});
+      const info=el("div",{style:{flex:"1",paddingRight:"14px"}});
+      info.appendChild(el("h3",{style:{fontSize:"16px",fontWeight:"700",color:C.text,marginBottom:"4px"}},sk.name));
+      info.appendChild(el("p",{style:{fontSize:"12px",color:C.text3}},`${sk.selectedTopics.length} topics · ${sk.difficulty}`));
+      row.appendChild(info);row.appendChild(makeStrengthRing(sk._s,66));
+      inner.appendChild(row);inner.appendChild(makeBar(sk._s));
+      const btnRow=el("div",{style:{display:"flex",gap:"8px",marginTop:"14px"}});
+      const revBtn=makeBtn("📖 Revise","btn-purple btn-small",e=>{e.stopPropagation();STATE.currentSkill=sk;go("revise");},{flex:"1"});
+      const testBtn=makeBtn("🤖 Test","btn-primary btn-small",e=>{e.stopPropagation();STATE.currentSkill=sk;go("test");},{flex:"1"});
+      btnRow.appendChild(revBtn);btnRow.appendChild(testBtn);inner.appendChild(btnRow);
+      card.addEventListener("click",()=>{STATE.currentSkill=sk;go("detail");});
+      card.appendChild(inner);list.appendChild(card);
+    });
+    screen.appendChild(list);
+  }
+  root.appendChild(screen);root.appendChild(makeBottomNav());
+}
+
+
+// ── Add Skill ──────────────────────────────────────────────────────────────────
+function renderAddSkill(){
+  const root=document.getElementById("root");root.innerHTML="";
+  let step=1,name="",topics=[],sel=[],conf=6,diff="Medium";
+  const screen=el("div",{className:"screen"});root.appendChild(screen);
+
+  function render(){
+    screen.innerHTML="";
+    // Top header
+    const hdr=el("div",{style:{display:"flex",alignItems:"center",gap:"14px",marginBottom:"26px"}});
+    hdr.appendChild(makeBackBtn(()=>{if(step>1){step--;render();}else go("dashboard");}));
+    const hinfo=el("div");
+    hinfo.appendChild(el("h1",{style:{fontSize:"22px",fontWeight:"800",color:C.text,letterSpacing:"-.4px"}},"Add Skill"));
+    hinfo.appendChild(el("p",{style:{fontSize:"12px",color:C.text3}},`Step ${step} of 3`));
+    hdr.appendChild(hinfo);screen.appendChild(hdr);
+
+    // Progress bar
+    const prog=el("div",{style:{display:"flex",gap:"6px",marginBottom:"26px"}});
+    [1,2,3].forEach(s=>{
+      prog.appendChild(el("div",{style:{flex:"1",height:"4px",borderRadius:"99px",background:s<=step?C.brand:C.border,transition:"background .3s"}}));
+    });
+    screen.appendChild(prog);
+
+    const anim=el("div",{style:{animation:"fadeUp .3s ease"}});
+
+    if(step===1){
+      const card=makeCard();const inner=el("div",{style:{padding:"28px 24px"}});
+      inner.appendChild(el("h2",{style:{fontSize:"18px",fontWeight:"800",color:C.text,marginBottom:"8px"}},"What skill are you learning?"));
+      inner.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,marginBottom:"22px",lineHeight:"1.65"}},"AI will generate a complete topic map — you choose what you've studied."));
+      const inp=el("input",{className:"inp",placeholder:"e.g. Pointers, English Grammar, React Hooks…",value:name});
+      inp.addEventListener("input",e=>name=e.target.value);
+      const errP=el("p",{style:{fontSize:"13px",color:C.weak,marginTop:"10px",display:"none"}});
+      const genBtn=makeBtn("Generate Topics →","btn-primary",async()=>{
+        if(!name.trim())return;
+        genBtn.disabled=true;genBtn.textContent="Generating with AI…";
+        errP.style.display="none";
+        const loadWrap=el("div");loadWrap.appendChild(makeSpinner("AI is mapping your skill…"));inner.appendChild(loadWrap);
+        try{
+          const r=await callAI(`Generate 10-14 specific subtopics for the skill "${name}". Return JSON: {"topics":["topic1",...]}`);
+          topics=r.topics||[];sel=[...topics];step=2;render();
+        }catch{errP.textContent="Could not generate topics. Try again.";errP.style.display="block";}
+        genBtn.disabled=false;genBtn.textContent="Generate Topics →";
+      },{marginTop:"18px"});
+      inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&name.trim())genBtn.click();});
+      inner.appendChild(inp);inner.appendChild(errP);inner.appendChild(genBtn);
+      card.appendChild(inner);anim.appendChild(card);
+    }
+
+    if(step===2){
+      const card=makeCard();const inner=el("div",{style:{padding:"24px"}});
+      const topRow=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"6px"}});
+      topRow.appendChild(el("h2",{style:{fontSize:"18px",fontWeight:"800",color:C.text}},"Select Your Topics"));
+      const cnt=el("span",{style:{fontSize:"12px",fontWeight:"700",color:C.brand,background:C.brandLight,padding:"4px 10px",borderRadius:"99px"}},`${sel.length}/${topics.length}`);
+      topRow.appendChild(cnt);inner.appendChild(topRow);
+      inner.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,marginBottom:"18px",lineHeight:"1.6"}},"Only selected topics are used for tests & AI revision notes."));
+      const quickBtns=el("div",{style:{display:"flex",gap:"8px",marginBottom:"16px"}});
+      const allB=el("button",{style:{padding:"7px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",background:C.brandLight,color:C.brand,border:"none",cursor:"pointer"},onClick:()=>{sel=[...topics];refreshChips();}},"All");
+      const clrB=el("button",{style:{padding:"7px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",background:C.bg,color:C.text2,border:`1px solid ${C.border}`,cursor:"pointer"},onClick:()=>{sel=[];refreshChips();}},"Clear");
+      quickBtns.appendChild(allB);quickBtns.appendChild(clrB);inner.appendChild(quickBtns);
+      const chips=el("div",{style:{display:"flex",flexWrap:"wrap",gap:"8px",maxHeight:"260px",overflowY:"auto"}});
+      function refreshChips(){
+        chips.innerHTML="";cnt.textContent=`${sel.length}/${topics.length}`;
+        topics.forEach(t=>{
+          const on=sel.includes(t);
+          const chip=el("button",{className:`topic-chip${on?" on":""}`,onClick:()=>{
+            if(sel.includes(t))sel=sel.filter(x=>x!==t);else sel=[...sel,t];
+            refreshChips();
+          }},on?`✓ ${t}`:t);
+          chips.appendChild(chip);
+        });
+        contBtn.disabled=sel.length===0;
+        contBtn.textContent=`Continue → (${sel.length} selected)`;
+      }
+      const contBtn=makeBtn(`Continue → (${sel.length} selected)`,"btn-primary",()=>{if(sel.length)step=3;render();},{marginTop:"22px"});
+      contBtn.disabled=sel.length===0;
+      inner.appendChild(chips);inner.appendChild(contBtn);
+      card.appendChild(inner);anim.appendChild(card);
+      refreshChips();
+    }
+
+    if(step===3){
+      const card=makeCard();const inner=el("div",{style:{padding:"28px 24px"}});
+      inner.appendChild(el("h2",{style:{fontSize:"18px",fontWeight:"800",color:C.text,marginBottom:"8px"}},"Rate your knowledge"));
+      inner.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,marginBottom:"26px",lineHeight:"1.6"}},"This calibrates your starting memory strength."));
+
+      // Confidence slider
+      const confRow=el("div",{style:{marginBottom:"28px"}});
+      const confLabel=el("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:"12px"}});
+      confLabel.appendChild(el("label",{style:{fontSize:"14px",fontWeight:"600",color:C.text}},"Confidence"));
+      const confVal=el("span",{style:{fontSize:"15px",fontWeight:"800",color:C.brand,background:C.brandLight,padding:"3px 12px",borderRadius:"99px"}},`${conf}/10`);
+      confLabel.appendChild(confVal);confRow.appendChild(confLabel);
+      const slider=el("input",{type:"range",min:"1",max:"10",value:conf,style:{width:"100%",accentColor:C.brand}});
+      slider.addEventListener("input",e=>{conf=+e.target.value;confVal.textContent=`${conf}/10`;updatePreview();});
+      const sliderHints=el("div",{style:{display:"flex",justifyContent:"space-between",fontSize:"11px",color:C.text3,marginTop:"5px"}});
+      sliderHints.appendChild(el("span",{},"Just started"));sliderHints.appendChild(el("span",{},"Expert"));
+      confRow.appendChild(slider);confRow.appendChild(sliderHints);inner.appendChild(confRow);
+
+      // Difficulty
+      const diffRow=el("div",{style:{marginBottom:"28px"}});
+      diffRow.appendChild(el("label",{style:{fontSize:"14px",fontWeight:"600",color:C.text,display:"block",marginBottom:"12px"}},"Difficulty"));
+      const diffGrid=el("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"10px"}});
+      function refreshDiff(){
+        diffGrid.innerHTML="";
+        ["Easy","Medium","Hard"].forEach(d=>{
+          const active=diff===d;
+          const b=el("button",{style:{padding:"12px 0",borderRadius:"12px",fontSize:"13px",fontWeight:"600",cursor:"pointer",transition:"all .15s",border:active?`2px solid ${C.brand}`:`1.5px solid ${C.border}`,background:active?C.brandLight:C.bg,color:active?C.brand:C.text2},onClick:()=>{diff=d;refreshDiff();}},d);
+          diffGrid.appendChild(b);
+        });
+      }
+      diffRow.appendChild(diffGrid);inner.appendChild(diffRow);refreshDiff();
+
+      // Preview
+      const previewBox=el("div",{style:{background:C.bg,borderRadius:"14px",padding:"16px 18px",marginBottom:"22px"}});
+      function updatePreview(){
+        previewBox.innerHTML="";
+        const initStr=Math.min(95,Math.round(conf*8.5+12));
+        [["Skill",name],["Topics selected",sel.length],["Est. Strength",`~${initStr}%`]].forEach(([k,v])=>{
+          const row=el("div",{style:{display:"flex",justifyContent:"space-between",fontSize:"13px",marginBottom:"8px"}});
+          row.appendChild(el("span",{style:{color:C.text2}},k));
+          row.appendChild(el("span",{style:{fontWeight:"700",color:C.text}},v));
+          previewBox.appendChild(row);
+        });
+      }
+      inner.appendChild(previewBox);updatePreview();
+
+      const saveBtn=makeBtn("Save Skill ✓","btn-primary",()=>{
+        saveBtn.disabled=true;saveBtn.textContent="Saving…";
+        const initStr=Math.min(95,Math.round(conf*8.5+12));
+        setTimeout(()=>{
+          STATE.skills.push({id:Date.now(),name:name.trim(),topics,selectedTopics:sel,confidence:conf,difficulty:diff,lastPracticed:Date.now(),baseStrength:initStr,history:[{date:Date.now(),strength:initStr}]});
+          go("dashboard");
+        },500);
+      });
+      inner.appendChild(saveBtn);card.appendChild(inner);anim.appendChild(card);
+    }
+
+    screen.appendChild(anim);
+  }
+  render();
+
+
+// ── Skills List ────────────────────────────────────────────────────────────────
+function renderSkillsList(){
+  const root=document.getElementById("root");root.innerHTML="";
+  let filter="all",asc=true;
+  const screen=el("div",{className:"screen"});
+
+  function render(){
+    screen.innerHTML="";
+    screen.appendChild(el("h1",{style:{fontSize:"27px",fontWeight:"800",color:C.text,letterSpacing:"-.6px",marginBottom:"22px"}},"All Skills"));
+    if(STATE.skills.length>0){
+      const filterRow=el("div",{style:{display:"flex",gap:"8px",marginBottom:"18px",overflowX:"auto",paddingBottom:"4px"}});
+      [[`all`,`All (${STATE.skills.length})`],["weak","⚠ Weak"],["strong","✓ Strong"]].forEach(([id,lbl])=>{
+        const active=filter===id;
+        const b=el("button",{style:{padding:"8px 16px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",cursor:"pointer",whiteSpace:"nowrap",background:active?C.brand:C.surface,color:active?"#fff":C.text2,border:active?"none":`1px solid ${C.border}`},onClick:()=>{filter=id;render();}},lbl);
+        filterRow.appendChild(b);
+      });
+      const sortBtn=el("button",{style:{marginLeft:"auto",padding:"8px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",cursor:"pointer",background:C.bg,color:C.text2,border:`1px solid ${C.border}`,whiteSpace:"nowrap"},onClick:()=>{asc=!asc;render();}},asc?"↑ Weak first":"↓ Strong first");
+      filterRow.appendChild(sortBtn);screen.appendChild(filterRow);
+    }
+    let list=STATE.skills.map(s=>({...s,_s:calcStrength(s)}));
+    if(filter==="weak")list=list.filter(s=>s._s<40);
+    if(filter==="strong")list=list.filter(s=>s._s>=70);
+    list.sort((a,b)=>asc?a._s-b._s:b._s-a._s);
+    if(list.length===0){
+      const empty=makeCard();const inner=el("div",{style:{padding:"48px 24px",textAlign:"center"}});
+      inner.appendChild(el("p",{style:{fontSize:"40px",marginBottom:"14px"}},"📭"));
+      inner.appendChild(el("p",{style:{fontSize:"16px",fontWeight:"700",color:C.text,marginBottom:"8px"}},"No skills yet"));
+      inner.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,marginBottom:"22px"}},"Tap + to add one"));
+      inner.appendChild(makeBtn("+ Add Skill","btn-primary",()=>go("add")));
+      empty.appendChild(inner);screen.appendChild(empty);
+    } else {
+      const lst=el("div",{style:{display:"flex",flexDirection:"column",gap:"12px"}});
+      list.forEach((sk,i)=>{
+        const card=makeCard({cursor:"pointer",animation:`fadeUp .4s ease ${i*.05}s both`});
+        const inner=el("div",{style:{padding:"20px"}});
+        const row=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"12px"}});
+        const info=el("div");
+        info.appendChild(el("h3",{style:{fontSize:"16px",fontWeight:"700",color:C.text}},sk.name));
+        info.appendChild(el("p",{style:{fontSize:"12px",color:C.text3,marginTop:"2px"}},`${sk.difficulty} · ${sk.selectedTopics.length} topics`));
+        const vals=el("div",{style:{textAlign:"right"}});
+        vals.appendChild(el("div",{style:{fontSize:"20px",fontWeight:"800",color:sColor(sk._s)}},`${sk._s}%`));
+        vals.appendChild(makePill(sk._s));
+        row.appendChild(info);row.appendChild(vals);inner.appendChild(row);inner.appendChild(makeBar(sk._s));
+        card.addEventListener("click",()=>{STATE.currentSkill=sk;go("detail");});
+        card.appendChild(inner);lst.appendChild(card);
+      });
+      screen.appendChild(lst);
+    }
+  }
+  render();root.appendChild(screen);root.appendChild(makeBottomNav());
+}
+// ── Revision Sheet ─────────────────────────────────────────────────────────────
+function makeRevisionSheet(skill,onClose,onDone){
+  let notes=[],active=0,read=new Set(),sheetState="loading";
+
+  const overlay=el("div",{className:"overlay",onClick:e=>{if(e.target===overlay)onClose();}});
+  const sheet=el("div",{className:"sheet"});
+
+  // Drag handle
+  const dragWrap=el("div",{style:{display:"flex",justifyContent:"center",padding:"14px 0 6px"}});
+  dragWrap.appendChild(el("div",{style:{width:"36px",height:"4px",borderRadius:"99px",background:C.border}}));
+  sheet.appendChild(dragWrap);
+
+  // Header
+  const sheetHdr=el("div",{style:{padding:"10px 22px 16px",borderBottom:`1px solid ${C.border}`}});
+  const hdrTop=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"12px"}});
+  const hdrLeft=el("div");
+  const badgeRow=el("div",{style:{display:"flex",alignItems:"center",gap:"8px",marginBottom:"4px"}});
+  badgeRow.appendChild(el("span",{style:{fontSize:"16px"}},"📖"));
+  badgeRow.appendChild(el("span",{style:{fontSize:"12px",fontWeight:"700",color:C.purple,letterSpacing:".3px"}},"AI REVISION NOTES"));
+  hdrLeft.appendChild(badgeRow);
+  hdrLeft.appendChild(el("h2",{style:{fontSize:"20px",fontWeight:"800",color:C.text,letterSpacing:"-.3px"}},skill.name));
+  const hdrRight=el("div",{style:{display:"flex",alignItems:"center",gap:"10px"}});
+  const cntBadge=el("span",{style:{fontSize:"12px",fontWeight:"700",color:C.brand,background:C.brandLight,padding:"5px 12px",borderRadius:"99px",display:"none"}});
+  const closeBtn=el("button",{style:{width:"32px",height:"32px",borderRadius:"10px",background:C.bg,border:`1px solid ${C.border}`,cursor:"pointer",fontSize:"16px",display:"flex",alignItems:"center",justifyContent:"center",color:C.text3},onClick:onClose},"×");
+  hdrRight.appendChild(cntBadge);hdrRight.appendChild(closeBtn);
+  hdrTop.appendChild(hdrLeft);hdrTop.appendChild(hdrRight);sheetHdr.appendChild(hdrTop);
+  const tabsRow=el("div",{style:{display:"flex",gap:"6px",overflowX:"auto",paddingBottom:"4px"}});
+  sheetHdr.appendChild(tabsRow);sheet.appendChild(sheetHdr);
+
+  // Body
+  const body=el("div",{className:"sheet-body"});
+  sheet.appendChild(body);
+
+  // Footer
+  const footer=el("div",{style:{padding:"14px 22px 28px",borderTop:`1px solid ${C.border}`}});
+  sheet.appendChild(footer);
+
+  overlay.appendChild(sheet);
+
+  function renderTabs(){
+    tabsRow.innerHTML="";
+    notes.forEach((n,i)=>{
+      const isActive=active===i,isRead=read.has(i);
+      const t=el("button",{style:{flexShrink:"0",padding:"7px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",cursor:"pointer",border:"none",transition:"all .15s",background:isActive?C.purple:isRead?C.strongBg:C.bg,color:isActive?"#fff":isRead?C.strong:C.text3,boxShadow:isActive?"0 2px 8px rgba(124,58,237,.3)":"none"},onClick:()=>{active=i;read.add(i);renderContent();renderTabs();renderFooter();}},`${isRead&&!isActive?"✓ ":""}${n.topic}`);
+      tabsRow.appendChild(t);
+    });
+  }
+
+  function renderContent(){
+    body.innerHTML="";
+    if(sheetState==="loading"){body.appendChild(makeSpinner(`AI is generating study notes for ${skill.name}…`));return;}
+    if(sheetState==="error"){
+      const errWrap=el("div",{style:{textAlign:"center",padding:"40px 0"}});
+      errWrap.appendChild(el("p",{style:{fontSize:"16px",marginBottom:"6px"}},"😕"));
+      errWrap.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,marginBottom:"22px",lineHeight:"1.6"}},"Couldn't generate notes. Check your connection and try again."));
+      const retry=makeBtn("Try Again","btn-ghost",()=>loadNotes(),{maxWidth:"180px",margin:"0 auto"});
+      errWrap.appendChild(retry);body.appendChild(errWrap);return;
+    }
+    if(!notes.length)return;
+    const n=notes[active];
+    const wrap=el("div",{style:{animation:"popIn .3s ease"}});
+    // Topic heading
+    const topicHdr=el("div",{style:{marginBottom:"20px"}});
+    const topicRow=el("div",{style:{display:"flex",alignItems:"center",gap:"10px",marginBottom:"8px"}});
+    const numBadge=el("div",{style:{width:"28px",height:"28px",borderRadius:"9px",background:C.purpleBg,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"13px",fontWeight:"800",color:C.purple}},`${active+1}`);
+    topicRow.appendChild(numBadge);
+    topicRow.appendChild(el("h3",{style:{fontSize:"21px",fontWeight:"800",color:C.text,letterSpacing:"-.4px"}},n.topic));
+    topicHdr.appendChild(topicRow);
+    topicHdr.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,lineHeight:"1.8"}},n.summary));
+    wrap.appendChild(topicHdr);
+    // Key points
+    const kp=el("div",{style:{background:C.brandLight,borderRadius:"16px",padding:"18px 20px",border:`1px solid ${C.midBd}`,marginBottom:"16px"}});
+    kp.appendChild(el("p",{style:{fontSize:"11px",fontWeight:"700",color:C.brand,letterSpacing:"1px",marginBottom:"14px"}},"KEY POINTS"));
+    const kpList=el("div",{style:{display:"flex",flexDirection:"column",gap:"12px"}});
+    n.keyPoints.forEach((pt,j)=>{
+      const row=el("div",{style:{display:"flex",gap:"12px",alignItems:"flex-start"}});
+      const num=el("span",{style:{minWidth:"24px",height:"24px",borderRadius:"8px",background:C.brand,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"11px",fontWeight:"800",color:"#fff",marginTop:"1px",flexShrink:"0"}},`${j+1}`);
+      row.appendChild(num);row.appendChild(el("p",{style:{fontSize:"13px",color:C.text,lineHeight:"1.65",fontWeight:"500"}},pt));
+      kpList.appendChild(row);
+    });
+    kp.appendChild(kpList);wrap.appendChild(kp);
+    // Tip
+    const tip=el("div",{style:{background:C.amberBg,borderRadius:"14px",padding:"15px 18px",border:`1px solid ${C.amberBd}`,marginBottom:"24px",display:"flex",gap:"12px",alignItems:"flex-start"}});
+    tip.appendChild(el("span",{style:{fontSize:"22px",flexShrink:"0"}},"💡"));
+    const tipInner=el("div");
+    tipInner.appendChild(el("p",{style:{fontSize:"11px",fontWeight:"700",color:C.amber,letterSpacing:".8px",marginBottom:"5px"}},"MEMORY TIP"));
+    tipInner.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,lineHeight:"1.7",fontStyle:"italic"}},n.tip));
+    tip.appendChild(tipInner);wrap.appendChild(tip);
+    // Prev/Next
+    const navRow=el("div",{style:{display:"flex",gap:"10px"}});
+    if(active>0){const p=makeBtn("← Prev","btn-secondary btn-small",()=>{active--;read.add(active);renderContent();renderTabs();renderFooter();},{flex:"1"});navRow.appendChild(p);}
+    if(active<notes.length-1){const nx=makeBtn("Next →","btn-ghost btn-small",()=>{active++;read.add(active);renderContent();renderTabs();renderFooter();},{flex:"1"});navRow.appendChild(nx);}
+    wrap.appendChild(navRow);
+    // Dots
+    const dots=el("div",{className:"progress-dots"});
+    notes.forEach((_,i)=>{
+      const d=el("div",{className:"dot",style:{width:active===i?"20px":"6px",background:active===i?C.purple:read.has(i)?C.strong:C.border},onClick:()=>{active=i;read.add(i);renderContent();renderTabs();renderFooter();}});
+      dots.appendChild(d);
+    });
+    wrap.appendChild(dots);body.appendChild(wrap);
+  }
+
+  function renderFooter(){
+    footer.innerHTML="";
+    const allRead=notes.length>0&&read.size>=notes.length;
+    if(allRead){
+      footer.appendChild(makeBtn("✓ Done Revising — Boost Strength +15%","btn-success",onDone));
+    } else {
+      const prog=el("div",{style:{height:"4px",background:C.border,borderRadius:"99px",marginBottom:"12px",overflow:"hidden"}});
+      const fill=el("div",{style:{height:"100%",width:`${notes.length?(read.size/notes.length)*100:0}%`,background:C.purple,borderRadius:"99px",transition:"width .4s ease"}});
+      prog.appendChild(fill);footer.appendChild(prog);
+      const remaining=notes.length-read.size;
+      const b=makeBtn(`${remaining} topic${remaining!==1?"s":""} left to read`,"btn-secondary");
+      b.disabled=true;footer.appendChild(b);
+    }
+  }
+
+  async function loadNotes(){
+    sheetState="loading";renderContent();renderFooter();
+    try{
+      const topicsStr=skill.selectedTopics.slice(0,8).join(", ");
+      const r=await callAI(`Create concise, student-friendly study notes for the skill "${skill.name}". Cover these specific topics: ${topicsStr}. For EACH topic, return: - topic: exact topic name (string) - summary: clear 2-sentence explanation in simple language (string) - keyPoints: exactly 3 bullet points, each max 15 words (array of strings) - tip: one memorable trick or analogy to remember this topic (string, max 25 words). Return JSON: { "notes": [{"topic":"...","summary":"...","keyPoints":["...","...","..."],"tip":"..."},...] }. Include ALL ${Math.min(skill.selectedTopics.length,8)} topics listed above.`);
+      if(!r.notes?.length)throw new Error();
+      notes=r.notes;read=new Set([0]);active=0;sheetState="ready";
+      cntBadge.style.display="inline";cntBadge.textContent=`${read.size}/${notes.length}`;
+      renderTabs();renderContent();renderFooter();
+    }catch{sheetState="error";renderContent();}
+  }
+
+  renderContent();renderFooter();loadNotes();
+  return overlay;
+
+
+// ── Skill Detail ───────────────────────────────────────────────────────────────
+function renderSkillDetail(autoOpen=false){
+  const root=document.getElementById("root");root.innerHTML="";
+  const sk=STATE.skills.find(s=>s.id===STATE.currentSkill?.id)||STATE.currentSkill;
+  if(!sk){go("dashboard");return;}
+  const s=calcStrength(sk);
+  const screen=el("div",{className:"screen"});
+
+  // Header
+  const hdr=el("div",{style:{display:"flex",alignItems:"center",gap:"14px",marginBottom:"26px"}});
+  hdr.appendChild(makeBackBtn(()=>go("dashboard")));
+  hdr.appendChild(el("h1",{style:{fontSize:"22px",fontWeight:"800",color:C.text,letterSpacing:"-.4px",flex:"1"}},sk.name));
+  hdr.appendChild(makePill(s));screen.appendChild(hdr);
+
+  // Strength card
+  const strengthCard=el("div",{style:{background:sBg(s),borderRadius:"20px",padding:"24px",border:`1.5px solid ${sBd(s)}`,marginBottom:"14px"}});
+  const sRow=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}});
+  const sLeft=el("div");
+  sLeft.appendChild(el("p",{style:{fontSize:"12px",fontWeight:"600",color:C.text2,marginBottom:"4px"}},"Memory Strength"));
+  sLeft.appendChild(el("div",{style:{fontSize:"52px",fontWeight:"800",color:sColor(s),letterSpacing:"-2px",lineHeight:"1"}},`${s}%`));
+  sLeft.appendChild(el("p",{style:{fontSize:"12px",color:C.text2,marginTop:"8px"}},`Conf: ${sk.confidence}/10 · ${sk.difficulty}`));
+  sRow.appendChild(sLeft);sRow.appendChild(makeStrengthRing(s,86));
+  strengthCard.appendChild(sRow);
+  const barWrap=el("div",{style:{marginTop:"18px"}});barWrap.appendChild(makeBar(s));
+  strengthCard.appendChild(barWrap);screen.appendChild(strengthCard);
+
+  // Memory Decay Graph
+  screen.appendChild(makeDecayGraph(sk));
+
+  // Topics
+  const tCard=makeCard({marginBottom:"22px"});const tInner=el("div",{style:{padding:"20px 22px"}});
+  tInner.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.text,marginBottom:"14px"}},`Studied Topics (${sk.selectedTopics.length})`));
+  const chips=el("div",{style:{display:"flex",flexWrap:"wrap",gap:"8px"}});
+  sk.selectedTopics.forEach(t=>{
+    chips.appendChild(el("span",{style:{padding:"6px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"500",background:C.brandLight,color:C.brand}},t));
+  });
+  tInner.appendChild(chips);tCard.appendChild(tInner);screen.appendChild(tCard);
+
+  const btnCol=el("div",{style:{display:"flex",flexDirection:"column",gap:"11px"}});
+  btnCol.appendChild(makeBtn("📖 Revise with AI Notes","btn-purple",()=>{
+    const sheet=makeRevisionSheet(sk,()=>sheet.remove(),()=>{
+      revise(sk);sheet.remove();go("dashboard");
+    });
+    root.appendChild(sheet);
+  }));
+  btnCol.appendChild(makeBtn("🤖 Take AI Test","btn-primary",()=>{STATE.currentSkill=sk;go("test");}));
+  screen.appendChild(btnCol);root.appendChild(screen);root.appendChild(makeBottomNav());
+
+  if(autoOpen){
+    const sheet=makeRevisionSheet(sk,()=>sheet.remove(),()=>{
+      revise(sk);sheet.remove();go("dashboard");
+    });
+    root.appendChild(sheet);
+  }
+}
+
+// ── Decay Graph ────────────────────────────────────────────────────────────────
+function makeDecayGraph(sk){
+  const W=390,H=210,PL=44,PR=16,PT=14,PB=36;
+  const gW=W-PL-PR,gH=H-PT-PB;
+  const now=Date.now();
+
+  // Build past anchor points from history
+  const history=sk.history||[];
+  const dm=sk.difficulty==="Hard"?0.65:sk.difficulty==="Medium"?1.0:1.5;
+
+  // Decay from a given point forward (hours)
+  function decayVal(baseStr,conf,hoursElapsed){
+    const hl=24*dm*(conf/10)*2.2;
+    return Math.max(2,baseStr*Math.pow(0.5,hoursElapsed/hl));
+  }
+
+  // Time window: 48h before now → 96h after now
+  const windowStartMs=now - 48*3600000;
+  const windowEndMs  =now + 96*3600000;
+  const totalMs=windowEndMs-windowStartMs;
+
+  function toPx(ms){ return PL+(ms-windowStartMs)/totalMs*gW; }
+  function vToPx(v){ return PT+gH-(v/100)*gH; }
+
+  // Generate smooth curve: past decay from last session, future from now
+  const STEPS=200;
+  const pastPts=[],futurePts=[];
+
+  // Past: use last history entry as the anchor for decay into the past window
+  const lastEntry=history.length>0?history[history.length-1]:{date:now,strength:sk.baseStrength};
+  const anchorMs=lastEntry.date;
+  const anchorStr=lastEntry.strength;
+  const anchorConf=sk.confidence;
+
+  for(let i=0;i<=STEPS;i++){
+    const ms=windowStartMs+(i/STEPS)*totalMs;
+    const hoursFromAnchor=(ms-anchorMs)/3600000;
+    let v;
+    if(hoursFromAnchor<=0){
+      // Before anchor: reverse-decay (show what it would have been)
+      v=Math.min(100,anchorStr/Math.pow(0.5,hoursFromAnchor/(24*dm*(anchorConf/10)*2.2)));
+    } else {
+      v=decayVal(anchorStr,anchorConf,hoursFromAnchor);
+    }
+    v=Math.min(100,Math.max(2,v));
+    const px=toPx(ms),py=vToPx(v);
+    if(ms<=now) pastPts.push([px,py]);
+    else futurePts.push([px,py]);
+  }
+  // Bridge the gap at "now"
+  if(pastPts.length&&futurePts.length){
+    futurePts.unshift(pastPts[pastPts.length-1]);
+  }
+
+  function pts2path(pts){
+    if(!pts.length)return"";
+    let d=`M${pts[0][0]},${pts[0][1]}`;
+    for(let i=1;i<pts.length;i++){
+      const[x,y]=pts[i],[px,py]=pts[i-1];
+      const cx=(x+px)/2;
+      d+=` C${cx},${py} ${cx},${y} ${x},${y}`;
+    }
+    return d;
+  }
+
+  const svgNS="http://www.w3.org/2000/svg";
+  function svgEl(tag,attrs={}){
+    const e=document.createElementNS(svgNS,tag);
+    for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);
+    return e;
+  }
+
+  const svg=svgEl("svg",{width:"100%",height:H,viewBox:`0 0 ${W} ${H}`,style:"overflow:visible"});
+
+  // ── Grid lines & Y labels ──
+  [0,25,50,75,100].forEach(pct=>{
+    const y=vToPx(pct);
+    const line=svgEl("line",{x1:PL,y1:y,x2:W-PR,y2:y,stroke:"#E8ECF6","stroke-width":"1",
+      "stroke-dasharray":pct===0||pct===100?"none":"4 4"});
+    svg.appendChild(line);
+    const lbl=svgEl("text",{x:PL-6,y:y+4,"text-anchor":"end","font-size":"9","fill":C.text3,"font-family":"'DM Mono',monospace"});
+    lbl.textContent=`${pct}%`;svg.appendChild(lbl);
+  });
+
+  // ── "Now" vertical line ──
+  const nowX=toPx(now);
+  const nowLine=svgEl("line",{x1:nowX,y1:PT,x2:nowX,y2:PT+gH,stroke:C.brand,"stroke-width":"1.5","stroke-dasharray":"5 4",opacity:"0.7"});
+  svg.appendChild(nowLine);
+  const nowLbl=svgEl("text",{x:nowX,"y":PT-3,"text-anchor":"middle","font-size":"9","fill":C.brand,"font-weight":"700","font-family":"'Plus Jakarta Sans',sans-serif"});
+  nowLbl.textContent="NOW";svg.appendChild(nowLbl);
+
+  // ── Threshold lines ──
+  [{v:70,label:"Strong",col:C.strong},{v:40,label:"Fading",col:C.amber}].forEach(({v,label,col})=>{
+    const y=vToPx(v);
+    svg.appendChild(svgEl("line",{x1:PL,y1:y,x2:W-PR,y2:y,stroke:col,"stroke-width":"1","stroke-dasharray":"3 5",opacity:"0.5"}));
+    const t=svgEl("text",{x:W-PR+2,y:y+4,"font-size":"8","fill":col,"font-weight":"700","font-family":"'Plus Jakarta Sans',sans-serif"});
+    t.textContent=label;svg.appendChild(t);
+  });
+
+  // ── Past area fill ──
+  if(pastPts.length>1){
+    const aPath=pts2path(pastPts)+` L${pastPts[pastPts.length-1][0]},${PT+gH} L${pastPts[0][0]},${PT+gH} Z`;
+    const pastArea=svgEl("path",{d:aPath,fill:C.brand,opacity:"0.08"});
+    svg.appendChild(pastArea);
+  }
+
+  // ── Future area fill ──
+  if(futurePts.length>1){
+    const fp=pts2path(futurePts)+` L${futurePts[futurePts.length-1][0]},${PT+gH} L${futurePts[0][0]},${PT+gH} Z`;
+    const futureArea=svgEl("path",{d:fp,fill:C.amber,opacity:"0.07"});
+    svg.appendChild(futureArea);
+  }
+
+  // Gradient defs
+  const defs=svgEl("defs");
+  const grad=svgEl("linearGradient",{id:"decayGradPast",x1:"0%",y1:"0%",x2:"100%",y2:"0%"});
+  const s1=svgEl("stop",{offset:"0%","stop-color":C.strong,"stop-opacity":"0.9"});
+  const s2=svgEl("stop",{offset:"100%","stop-color":C.brand,"stop-opacity":"1"});
+  grad.appendChild(s1);grad.appendChild(s2);defs.appendChild(grad);
+  svg.insertBefore(defs,svg.firstChild);
+
+  // ── Past curve ──
+  if(pastPts.length>1){
+    svg.appendChild(svgEl("path",{d:pts2path(pastPts),fill:"none",stroke:"url(#decayGradPast)","stroke-width":"2.5","stroke-linecap":"round"}));
+  }
+
+  // ── Future curve (dashed) ──
+  if(futurePts.length>1){
+    svg.appendChild(svgEl("path",{d:pts2path(futurePts),fill:"none",stroke:C.amber,"stroke-width":"2","stroke-dasharray":"6 4","stroke-linecap":"round",opacity:"0.85"}));
+  }
+
+  // ── History dots ──
+  history.forEach(h=>{
+    const hx=toPx(h.date),hy=vToPx(h.strength);
+    if(hx<PL||hx>W-PR)return;
+    svg.appendChild(svgEl("circle",{cx:hx,cy:hy,r:"5",fill:"#fff",stroke:C.brand,"stroke-width":"2.5"}));
+  });
+
+  // ── "Now" dot ──
+  const curS=calcStrength(sk);
+  svg.appendChild(svgEl("circle",{cx:nowX,cy:vToPx(curS),r:"6",fill:C.brand,stroke:"#fff","stroke-width":"2.5"}));
+
+  // ── Tooltip on hover ──
+  const tooltip=svgEl("g",{opacity:"0",style:"pointer-events:none"});
+  const ttRect=svgEl("rect",{rx:"6",ry:"6",fill:C.text,opacity:"0.92"});
+  const ttTxt=svgEl("text",{"font-size":"10","fill":"#fff","font-family":"'Plus Jakarta Sans',sans-serif","font-weight":"600","text-anchor":"middle"});
+  const ttLine=svgEl("line",{stroke:C.text3,"stroke-width":"1","stroke-dasharray":"3 3"});
+  tooltip.appendChild(ttLine);tooltip.appendChild(ttRect);tooltip.appendChild(ttTxt);svg.appendChild(tooltip);
+
+  const hitArea=svgEl("rect",{x:PL,y:PT,width:gW,height:gH,fill:"transparent",style:"cursor:crosshair"});
+  hitArea.addEventListener("mousemove",e=>{
+    const rect=svg.getBoundingClientRect();
+    const mx=e.clientX-rect.left;
+    const ratio=(mx-PL*rect.width/W)/((gW)*rect.width/W);
+    if(ratio<0||ratio>1){tooltip.setAttribute("opacity","0");return;}
+    const ms=windowStartMs+ratio*totalMs;
+    const hoursFromAnchor=(ms-anchorMs)/3600000;
+    let v=hoursFromAnchor<=0
+      ?Math.min(100,anchorStr/Math.pow(0.5,hoursFromAnchor/(24*dm*(anchorConf/10)*2.2)))
+      :decayVal(anchorStr,anchorConf,hoursFromAnchor);
+    v=Math.min(100,Math.max(2,Math.round(v)));
+    const px=PL+ratio*gW,py=vToPx(v);
+    const label=hoursFromAnchor>0?`+${Math.round(hoursFromAnchor)}h`:`${Math.round(hoursFromAnchor)}h`;
+    const txt=`${v}%  (${label})`;
+    ttTxt.textContent=txt;
+    const tw=txt.length*6+16;
+    let tx=px-tw/2;tx=Math.max(PL,Math.min(W-PR-tw,tx));
+    ttRect.setAttribute("x",tx);ttRect.setAttribute("y",py-28);ttRect.setAttribute("width",tw);ttRect.setAttribute("height",18);
+    ttTxt.setAttribute("x",tx+tw/2);ttTxt.setAttribute("y",py-15);
+    ttLine.setAttribute("x1",px);ttLine.setAttribute("y1",py);ttLine.setAttribute("x2",px);ttLine.setAttribute("y2",PT+gH);
+    tooltip.setAttribute("opacity","1");
+  });
+  hitArea.addEventListener("mouseleave",()=>tooltip.setAttribute("opacity","0"));
+  svg.appendChild(hitArea);
+
+  // ── X-axis time labels ──
+  [-48,-24,0,24,48,72,96].forEach(hOff=>{
+    const ms=now+hOff*3600000;
+    const px=toPx(ms);
+    if(px<PL||px>W-PR)return;
+    const lbl=svgEl("text",{x:px,y:H-4,"text-anchor":"middle","font-size":"9","fill":C.text3,"font-family":"'DM Mono',monospace"});
+    lbl.textContent=hOff===0?"now":hOff>0?`+${hOff}h`:`${hOff}h`;
+    svg.appendChild(lbl);
+  });
+// ── "Critical" zone (below 40 in future) ──
+  // find where future curve drops below 40
+  let critX=null;
+  for(let i=1;i<futurePts.length;i++){
+    if(futurePts[i][1]>=vToPx(40)&&futurePts[i-1][1]<vToPx(40)){
+      critX=futurePts[i][0];break;
+    }
+  }
+  if(critX&&critX>nowX&&critX<W-PR){
+    const cl=svgEl("line",{x1:critX,y1:PT,x2:critX,y2:PT+gH,stroke:C.weak,"stroke-width":"1","stroke-dasharray":"4 4",opacity:"0.6"});
+    svg.appendChild(cl);
+    const ct=svgEl("text",{x:critX+3,y:PT+12,"font-size":"8","fill":C.weak,"font-weight":"700","font-family":"'Plus Jakarta Sans',sans-serif"});
+    ct.textContent="⚠ Review";svg.appendChild(ct);
+  }
+
+  // Wrap in card
+  const card=makeCard({marginBottom:"14px"});
+  const inner=el("div",{style:{padding:"20px 22px 16px"}});
+  const titleRow=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"14px"}});
+  titleRow.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.text}},"Memory Decay Curve"));
+  const legend=el("div",{style:{display:"flex",gap:"12px"}});
+  [{col:C.brand,lbl:"Past"},{col:C.amber,lbl:"Predicted",dash:true}].forEach(({col,lbl,dash})=>{
+    const row=el("div",{style:{display:"flex",alignItems:"center",gap:"5px"}});
+    const line=el("div",{style:{width:"18px",height:"2.5px",background:col,borderRadius:"99px",opacity:dash?"0.8":"1",
+      backgroundImage:dash?`repeating-linear-gradient(90deg,${col} 0,${col} 4px,transparent 4px,transparent 8px)`:undefined,backgroundSize:dash?"8px 100%":undefined}});
+    row.appendChild(line);row.appendChild(el("span",{style:{fontSize:"10px",fontWeight:"600",color:C.text3}},lbl));
+    legend.appendChild(row);
+  });
+  titleRow.appendChild(legend);
+  inner.appendChild(titleRow);
+  inner.appendChild(svg);
+  card.appendChild(inner);
+  return card;
+}
+
+function revise(sk){
+  const idx=STATE.skills.findIndex(s=>s.id===sk.id);
+  if(idx===-1)return;
+  const ns=Math.min(100,calcStrength(sk)+15);
+  STATE.skills[idx]={...STATE.skills[idx],lastPracticed:Date.now(),baseStrength:ns,history:[...(STATE.skills[idx].history||[]),{date:Date.now(),strength:ns}]};
+}
+
+
+// ── Test Screen ────────────────────────────────────────────────────────────────
+function renderTestScreen(){
+  const root=document.getElementById("root");root.innerHTML="";
+  const sk=STATE.skills.find(s=>s.id===STATE.currentSkill?.id)||STATE.currentSkill;
+  if(!sk){go("dashboard");return;}
+  let qs=[],cur=0,sel=null,answered=false,answers=[];
+
+  const screen=el("div",{className:"screen"});
+
+  function renderHeader(){
+    screen.innerHTML="";
+    const hdr=el("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:"22px"}});
+    hdr.appendChild(makeBackBtn(()=>go("dashboard")));
+    const mid=el("div",{style:{textAlign:"center"}});
+    mid.appendChild(el("p",{style:{fontSize:"11px",color:C.text3,fontWeight:"600"}},sk.name));
+    mid.appendChild(el("p",{style:{fontSize:"14px",fontWeight:"700",color:C.text}},`Q ${cur+1} / ${qs.length}`));
+    const score=el("div",{style:{width:"40px",height:"40px",borderRadius:"12px",background:C.brandLight,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"13px",fontWeight:"800",color:C.brand}},`${answers.filter(a=>a.isCorrect).length}✓`);
+    hdr.appendChild(mid);hdr.appendChild(score);screen.appendChild(hdr);
+    // Progress bar
+    const prog=el("div",{style:{height:"5px",background:C.border,borderRadius:"99px",marginBottom:"28px",overflow:"hidden"}});
+    const pf=el("div",{style:{height:"100%",width:`${(cur/qs.length)*100}%`,background:`linear-gradient(90deg,${C.brand},#60A5FA)`,borderRadius:"99px",transition:"width .5s ease"}});
+    prog.appendChild(pf);screen.appendChild(prog);
+  }
+
+  function renderQuestion(){
+    const q=qs[cur];
+    const qCard=makeCard({marginBottom:"20px"});
+    qCard.appendChild(el("p",{style:{padding:"24px",fontSize:"17px",fontWeight:"600",color:C.text,lineHeight:"1.65"}},q.q));
+    screen.appendChild(qCard);
+    const optList=el("div",{style:{display:"flex",flexDirection:"column",gap:"11px",marginBottom:"22px"}});
+    q.opts.forEach((opt,i)=>{
+      let bg=C.surface,border=C.border,col=C.text;
+      if(answered){if(i===q.ans){bg=C.strongBg;border=C.strongBd;col=C.strong;}else if(i===sel){bg=C.weakBg;border=C.weakBd;col=C.weak;}}
+      else if(sel===i){bg=C.brandLight;border=C.brand;col=C.brand;}
+      const b=el("button",{style:{padding:"15px 18px",borderRadius:"14px",textAlign:"left",background:bg,border:`1.5px solid ${border}`,color:col,fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:"14px",fontWeight:"500",cursor:answered?"default":"pointer",transition:"all .18s",lineHeight:"1.5",display:"flex",alignItems:"center",gap:"12px",width:"100%"},onClick:()=>{if(!answered){sel=i;answered=true;renderHeader();renderQuestion();}}});
+      const letter=answered&&(i===q.ans||i===sel)?(i===q.ans?"✓":"✗"):String.fromCharCode(65+i);
+      const badge=el("span",{style:{minWidth:"26px",height:"26px",borderRadius:"8px",flexShrink:"0",background:answered&&i===q.ans?C.strong:answered&&i===sel?C.weak:"rgba(0,0,0,.05)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"11px",fontWeight:"800",color:answered&&(i===q.ans||i===sel)?"#fff":"inherit"}},letter);
+      b.appendChild(badge);b.appendChild(document.createTextNode(opt));
+      optList.appendChild(b);
+    });
+    screen.appendChild(optList);
+    if(answered){
+      const next=makeBtn(cur+1>=qs.length?"See Results →":"Next →","btn-primary",()=>{
+        const correct=sel===q.ans;
+        answers.push({q:q.q,isCorrect:correct,sel,ans:q.ans});
+        if(cur+1>=qs.length){
+          STATE.testResult={sk,score:answers.filter(a=>a.isCorrect).length,total:qs.length,answers};
+          go("result");
+        } else {cur++;sel=null;answered=false;renderHeader();renderQuestion();}
+      },{animation:"popIn .3s ease"});
+      screen.appendChild(next);
+    }
+  }
+
+  async function load(){
+    screen.innerHTML="";
+    const hdr=el("div",{style:{display:"flex",alignItems:"center",gap:"14px",marginBottom:"40px"}});
+    hdr.appendChild(makeBackBtn(()=>go("dashboard")));
+    hdr.appendChild(el("h1",{style:{fontSize:"22px",fontWeight:"800",color:C.text}},"AI Test"));
+    screen.appendChild(hdr);screen.appendChild(makeSpinner(`Crafting questions for ${sk.name}…`));
+    try{
+      const topics=sk.selectedTopics.slice(0,7).join(", ");
+      const r=await callAI(`Generate exactly 4 MCQ questions for the skill "${sk.name}". Only cover these topics: ${topics}. JSON: {"questions":[{"q":"...","opts":["A","B","C","D"],"ans":0},...]} Where "ans" is 0-indexed correct answer.`);
+      if(!r.questions?.length)throw new Error();
+      qs=r.questions;renderHeader();renderQuestion();
+    }catch{
+      screen.innerHTML="";
+      const card=makeCard();const inner=el("div",{style:{padding:"40px 24px",textAlign:"center"}});
+      inner.appendChild(el("p",{style:{fontSize:"40px",marginBottom:"16px"}},"⚠️"));
+      inner.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,marginBottom:"22px"}},"Couldn't generate questions. Please try again."));
+      inner.appendChild(makeBtn("Try Again","btn-primary",()=>{screen.innerHTML="";load();}));
+      inner.appendChild(makeBtn("Back","btn-secondary",()=>go("dashboard"),{marginTop:"10px"}));
+      card.appendChild(inner);screen.appendChild(card);
+    }
+  }
+
+  root.appendChild(screen);root.appendChild(makeBottomNav());
+  load();
+}
+// ── Result Screen ──────────────────────────────────────────────────────────────
+function renderResultScreen(){
+  const root=document.getElementById("root");root.innerHTML="";
+  const result=STATE.testResult;
+  if(!result){go("dashboard");return;}
+  const {sk,score,total,answers}=result;
+  const pct=Math.round((score/total)*100);
+  const prev=calcStrength(sk);
+  const boost=pct>=80?25:pct>=60?15:pct>=40?5:-8;
+  const nextStr=Math.min(100,Math.max(4,prev+boost));
+  const perf=pct>=80?"Strong":pct>=60?"Moderate":"Needs Work";
+
+  // Update skill
+  const idx=STATE.skills.findIndex(s=>s.id===sk.id);
+  if(idx!==-1){
+    STATE.skills[idx]={...STATE.skills[idx],lastPracticed:Date.now(),baseStrength:nextStr,history:[...(STATE.skills[idx].history||[]),{date:Date.now(),strength:nextStr}]};
+  }
+
+  const screen=el("div",{className:"screen"});
+
+  // Score card
+  const scoreCard=el("div",{style:{background:sBg(pct),borderRadius:"20px",padding:"36px 24px",textAlign:"center",border:`1.5px solid ${sBd(pct)}`,marginBottom:"14px"}});
+  scoreCard.appendChild(el("div",{style:{fontSize:"52px",marginBottom:"14px"}},pct>=80?"🎉":pct>=60?"💪":"📚"));
+  scoreCard.appendChild(el("div",{style:{fontSize:"56px",fontWeight:"800",color:sColor(pct),letterSpacing:"-2px",lineHeight:"1"}},`${score}/${total}`));
+  scoreCard.appendChild(el("p",{style:{fontSize:"15px",fontWeight:"700",color:C.text,marginTop:"8px"}},sk.name));
+  const perfBadge=el("div",{style:{display:"inline-block",marginTop:"12px",padding:"7px 20px",borderRadius:"99px",background:sColor(pct),color:"#fff",fontSize:"13px",fontWeight:"700"}},perf);
+  scoreCard.appendChild(perfBadge);screen.appendChild(scoreCard);
+
+  // Memory update card
+  const memCard=makeCard({marginBottom:"14px"});const memInner=el("div",{style:{padding:"20px 22px"}});
+  memInner.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.text,marginBottom:"16px"}},"Memory Strength Update"));
+  const memRow=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"12px"}});
+  const bf=el("div",{style:{textAlign:"center"}});
+  bf.appendChild(el("div",{style:{fontSize:"24px",fontWeight:"800",color:sColor(prev)}},`${prev}%`));
+  bf.appendChild(el("div",{style:{fontSize:"11px",color:C.text3}},"Before"));
+  const arrow=el("div",{style:{fontSize:"22px",fontWeight:"800",color:boost>=0?C.strong:C.weak}},`${boost>=0?"+":""}${boost}% →`);
+  const af=el("div",{style:{textAlign:"center"}});
+  af.appendChild(el("div",{style:{fontSize:"24px",fontWeight:"800",color:sColor(nextStr)}},`${nextStr}%`));
+  af.appendChild(el("div",{style:{fontSize:"11px",color:C.text3}},"After"));
+  memRow.appendChild(bf);memRow.appendChild(arrow);memRow.appendChild(af);
+  memInner.appendChild(memRow);memInner.appendChild(makeBar(nextStr));
+  memCard.appendChild(memInner);screen.appendChild(memCard);
+
+  // Review card
+  const revCard=makeCard({marginBottom:"22px"});const revInner=el("div",{style:{padding:"20px 22px"}});
+  revInner.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.text,marginBottom:"14px"}},"Question Review"));
+  const revList=el("div",{style:{display:"flex",flexDirection:"column",gap:"9px"}});
+  answers.forEach(a=>{
+    const row=el("div",{style:{display:"flex",gap:"12px",alignItems:"flex-start",padding:"12px 14px",borderRadius:"12px",background:a.isCorrect?C.strongBg:C.weakBg}});
+    row.appendChild(el("span",{style:{fontSize:"15px",flexShrink:"0",marginTop:"1px"}},a.isCorrect?"✓":"✗"));
+    row.appendChild(el("p",{style:{fontSize:"12px",color:C.text,lineHeight:"1.55"}},a.q));
+    revList.appendChild(row);
+  });
+  revInner.appendChild(revList);revCard.appendChild(revInner);screen.appendChild(revCard);
+
+  const btnCol=el("div",{style:{display:"flex",flexDirection:"column",gap:"11px"}});
+  if(pct<70){
+    btnCol.appendChild(makeBtn("📖 Review AI Notes for Weak Topics","btn-purple",()=>{
+      const sheet=makeRevisionSheet(sk,()=>sheet.remove(),()=>{sheet.remove();go("dashboard");});
+      root.appendChild(sheet);
+    }));
+  }
+  btnCol.appendChild(makeBtn("Back to Dashboard","btn-primary",()=>go("dashboard")));
+  if(pct<70)btnCol.appendChild(makeBtn("Retry Test","btn-secondary",()=>go("test")));
+  screen.appendChild(btnCol);root.appendChild(screen);root.appendChild(makeBottomNav());
+}
+
+// ── Profile Screen ─────────────────────────────────────────────────────────────
+function renderProfile(){
+  const root=document.getElementById("root");root.innerHTML="";
+  const user=STATE.user;
+  const strengths=STATE.skills.map(s=>calcStrength(s));
+  const avg=strengths.length?Math.round(strengths.reduce((a,b)=>a+b,0)/strengths.length):0;
+  const screen=el("div",{className:"screen"});
+
+  // Avatar
+  const avatar=el("div",{style:{textAlign:"center",marginBottom:"32px"}});
+  const av=el("div",{style:{width:"80px",height:"80px",borderRadius:"50%",background:`linear-gradient(135deg,${C.brand},#60A5FA)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"34px",margin:"0 auto 16px",boxShadow:"0 8px 24px rgba(37,99,235,.25)"}},user.name?.charAt(0).toUpperCase()||"U");
+  avatar.appendChild(av);
+  avatar.appendChild(el("h2",{style:{fontSize:"22px",fontWeight:"800",color:C.text}},user.name));
+  avatar.appendChild(el("p",{style:{fontSize:"14px",color:C.text3,marginTop:"4px"}},user.email));
+  screen.appendChild(avatar);
+
+  // Stats
+  const grid=el("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px",marginBottom:"20px"}});
+  [{l:"Total Skills",v:STATE.skills.length,i:"📚"},{l:"Avg Strength",v:`${avg}%`,i:"💪"},{l:"Strong",v:strengths.filter(s=>s>=70).length,i:"✅"},{l:"Need Review",v:strengths.filter(s=>s<40).length,i:"⚠️"}].forEach(x=>{
+    const card=makeCard();const inner=el("div",{style:{padding:"20px 18px"}});
+    inner.appendChild(el("div",{style:{fontSize:"26px",marginBottom:"8px"}},x.i));
+    inner.appendChild(el("div",{style:{fontSize:"26px",fontWeight:"800",color:C.text,letterSpacing:"-.5px"}},x.v));
+    inner.appendChild(el("div",{style:{fontSize:"11px",color:C.text3,marginTop:"3px"}},x.l));
+    card.appendChild(inner);grid.appendChild(card);
+  });
+  screen.appendChild(grid);
+
+  // Study science
+  const sciCard=makeCard({marginBottom:"16px"});const sciInner=el("div",{style:{padding:"22px 20px"}});
+  sciInner.appendChild(el("p",{style:{fontSize:"14px",fontWeight:"700",color:C.text,marginBottom:"16px"}},"💡 Study Science"));
+  ["Tap 'Revise' to get AI-generated notes broken down by topic — no fluff, just what matters","Testing yourself is 2× more effective than re-reading","Review weak skills within 24h — that's when memory drops fastest"].forEach(t=>{
+    const row=el("div",{style:{display:"flex",gap:"12px",alignItems:"flex-start",marginBottom:"12px"}});
+    row.appendChild(el("span",{style:{color:C.brand,fontSize:"15px",marginTop:"2px"}},"→"));
+    row.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,lineHeight:"1.65"}},t));
+    sciInner.appendChild(row);
+  });
+  sciCard.appendChild(sciInner);screen.appendChild(sciCard);
+
+  screen.appendChild(makeBtn("Sign Out","btn-secondary",()=>{STATE.user=null;STATE.skills=[];STATE.screen="dashboard";render();}));
+  root.appendChild(screen);root.appendChild(makeBottomNav());
+}
+
+// ── Main render ────────────────────────────────────────────────────────────────
+function render(){
+  if(!STATE.user){renderLogin();return;}
+  switch(STATE.screen){
+    case"dashboard":renderDashboard();break;
+    case"add":renderAddSkill();break;
+    case"skills":renderSkillsList();break;
+    case"detail":renderSkillDetail(false);break;
+    case"revise":renderSkillDetail(true);break;
+    case"test":renderTestScreen();break;
+    case"result":renderResultScreen();break;
+    case"profile":renderProfile();break;
+    default:renderDashboard();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
