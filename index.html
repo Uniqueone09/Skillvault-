@@ -52,9 +52,7 @@ input,select,textarea,button{font-family:'Plus Jakarta Sans',sans-serif}
 </head>
 <body>
 <div id="root"></div>
-
 <script>
-// ── Constants ──────────────────────────────────────────────────────────────────
 const C={
   bg:"#F4F6FB",surface:"#fff",border:"#E8ECF6",
   strong:"#15803D",strongBg:"#DCFCE7",strongBd:"#86EFAC",
@@ -62,18 +60,128 @@ const C={
   weak:"#DC2626",weakBg:"#FEF2F2",weakBd:"#FECACA",
   amber:"#B45309",amberBg:"#FFFBEB",amberBd:"#FDE68A",
   text:"#0D1B2A",text2:"#4A5568",text3:"#94A3B8",
-  brand:"#2563EB",brandDark:"#1D4ED8",brandLight:"#EFF6FF",
+  brand:"#2563EB",brandLight:"#EFF6FF",
   purple:"#7C3AED",purpleBg:"#F5F3FF",purpleBd:"#DDD6FE",
 };
 
-// ── App State ──────────────────────────────────────────────────────────────────
-let STATE={
-  user:null,
-  screen:"dashboard",
-  skills:[],
-  currentSkill:null,
-  testResult:null,
+// ── Hardcoded Pointers Data ────────────────────────────────────────────────────
+const POINTERS_TOPICS=[
+  "Introduction to Pointers","Pointer Declaration & Initialization",
+  "Dereferencing Pointers","Pointer Arithmetic",
+  "Pointers and Arrays","Pointers and Strings",
+  "Pointer to Pointer (Double Pointer)","Pointers and Functions",
+  "Dynamic Memory Allocation","Pointer to Structure",
+  "Function Pointers","NULL Pointer & Dangling Pointer",
+  "Wild Pointers","Void Pointers","Memory Leaks"
+];
+
+const POINTERS_QUESTIONS=[
+  {q:"What does a pointer store?",opts:["The value of a variable","The memory address of a variable","The size of a variable","The name of a variable"],ans:1},
+  {q:"Which operator is used to declare a pointer in C?",opts:["+","&","*","%"],ans:2},
+  {q:"What does the '&' operator do when used with a variable?",opts:["Dereferences it","Returns its address","Doubles its value","Deletes it"],ans:1},
+  {q:"What is the output of *ptr when ptr points to a variable x=10?",opts:["ptr","x","10","Address of x"],ans:2},
+  {q:"What is pointer arithmetic?",opts:["Adding two pointers","Performing arithmetic on pointer addresses","Multiplying pointer values","Dividing memory"],ans:1},
+  {q:"If int *p points to arr[0], what does p+1 point to?",opts:["arr[0]+1","Next byte","arr[1]","Nothing"],ans:2},
+  {q:"What is a NULL pointer?",opts:["A pointer with value 0 pointing nowhere","A pointer to NULL function","An uninitialized pointer","A pointer to zero"],ans:0},
+  {q:"What is a dangling pointer?",opts:["Pointer pointing to valid memory","Pointer pointing to freed/deleted memory","Pointer with NULL value","Pointer to a function"],ans:1},
+  {q:"Which function allocates memory dynamically in C?",opts:["alloc()","new()","malloc()","memalloc()"],ans:2},
+  {q:"What does free() do in C?",opts:["Frees CPU","Releases dynamically allocated memory","Clears screen","Resets pointer to NULL"],ans:1},
+  {q:"What is a double pointer?",opts:["Pointer storing two values","Pointer that points to another pointer","Pointer with double data type","Two pointers added together"],ans:1},
+  {q:"What is a void pointer?",opts:["Pointer that stores nothing","Pointer with no return type","Generic pointer that can point to any type","Pointer to void function"],ans:2},
+  {q:"What is a wild pointer?",opts:["Pointer to a wild animal","Uninitialized pointer pointing to random memory","Pointer outside array bounds","Pointer with NULL value"],ans:1},
+  {q:"How are arrays and pointers related in C?",opts:["They are completely different","Array name acts as pointer to first element","Pointers are arrays","Arrays store pointer addresses"],ans:1},
+  {q:"What is a function pointer?",opts:["Pointer inside a function","Pointer that stores address of a function","Function that returns pointer","Pointer to function arguments"],ans:1},
+  {q:"What happens if you dereference a NULL pointer?",opts:["Returns 0","Returns NULL","Undefined behavior / crash","Compiles fine, runs fine"],ans:2},
+  {q:"Which of these correctly declares a pointer to int?",opts:["int ptr;","int &ptr;","int *ptr;","pointer int ptr;"],ans:2},
+  {q:"What is a memory leak?",opts:["RAM overheating","Allocated memory never freed","Pointer pointing to wrong address","Stack overflow"],ans:1},
+  {q:"What does sizeof(pointer) return on a 64-bit system?",opts:["2 bytes","4 bytes","8 bytes","Depends on data type"],ans:2},
+  {q:"Which operator is used to access structure members via pointer?",opts:[".","->","*","&"],ans:1},
+];
+
+const POINTERS_NOTES=[
+  {
+    topic:"Introduction to Pointers",
+    summary:"A pointer is a variable that stores the memory address of another variable. Pointers are fundamental in C/C++ for efficient memory management and direct hardware access.",
+    keyPoints:["A pointer holds an address, not a direct value","Every variable in memory has a unique address","Pointers enable dynamic memory management and efficient data structures"],
+    tip:"Think of a pointer like a signpost — it doesn't contain the treasure, it just tells you where the treasure is buried."
+  },
+  {
+    topic:"Pointer Declaration & Initialization",
+    summary:"A pointer is declared using the * symbol before the variable name. It should be initialized with the address of a variable using the & operator before use.",
+    keyPoints:["Syntax: int *ptr; declares a pointer to int","Use & to get address: ptr = &x;","Always initialize pointers before using them to avoid undefined behavior"],
+    tip:"Remember: 'int *ptr' — the * means 'this is a pointer', and &x means 'address of x'. Star declares, ampersand addresses."
+  },
+  {
+    topic:"Dereferencing Pointers",
+    summary:"Dereferencing means accessing the value at the address stored in a pointer. The * operator is used for dereferencing.",
+    keyPoints:["*ptr gives the value stored at the address ptr holds","You can modify the original variable through its pointer","Dereferencing a NULL or invalid pointer causes a crash"],
+    tip:"If ptr is the signpost, *ptr is actually digging at that location to find the treasure."
+  },
+  {
+    topic:"Pointer Arithmetic",
+    summary:"Pointers support arithmetic operations like addition and subtraction. When you increment a pointer, it moves by the size of the data type it points to.",
+    keyPoints:["p+1 moves pointer forward by sizeof(*p) bytes","Valid operations: addition, subtraction, comparison","Pointer arithmetic is used heavily to traverse arrays"],
+    tip:"If int is 4 bytes and ptr points to address 100, then ptr+1 points to 104 — not 101. It jumps in type-sized steps."
+  },
+  {
+    topic:"Pointers and Arrays",
+    summary:"In C, an array name acts as a constant pointer to its first element. Pointer arithmetic can be used to traverse array elements.",
+    keyPoints:["arr[i] is equivalent to *(arr + i)","Array name gives address of first element","Pointers are the most efficient way to traverse arrays"],
+    tip:"Array name = pointer to first box. Each +1 step moves to the next box. arr[3] and *(arr+3) are literally the same thing."
+  },
+  {
+    topic:"Pointer to Pointer (Double Pointer)",
+    summary:"A pointer to a pointer stores the address of another pointer. It is commonly used in dynamic 2D arrays and functions that modify pointer values.",
+    keyPoints:["Declared as: int **ptr2;","Used in 2D dynamic arrays and command-line arguments","Each dereference level peels one layer: **ptr2 gives the final value"],
+    tip:"Single pointer: one hop to value. Double pointer: two hops. Like a signpost pointing to another signpost that points to the treasure."
+  },
+  {
+    topic:"Dynamic Memory Allocation",
+    summary:"Dynamic memory allocation lets you request memory at runtime using functions like malloc(), calloc(), realloc(), and free(). This memory comes from the heap.",
+    keyPoints:["malloc(n) allocates n bytes, returns void pointer","Always free() allocated memory to prevent memory leaks","calloc() initializes memory to zero unlike malloc()"],
+    tip:"malloc gives you a room (unclean), calloc gives a clean room. free() checks you out. Always check out or you get memory leaks."
+  },
+  {
+    topic:"NULL Pointer & Dangling Pointer",
+    summary:"A NULL pointer points to nothing (address 0) and is safe. A dangling pointer points to memory that has been freed, making it dangerous to use.",
+    keyPoints:["Always initialize pointers to NULL if not assigned","After free(ptr), set ptr = NULL immediately","Dereferencing a dangling pointer causes undefined behavior"],
+    tip:"NULL pointer = safe empty signpost. Dangling pointer = signpost pointing to a demolished building. Never follow it."
+  },
+  {
+    topic:"Void Pointers",
+    summary:"A void pointer (void*) is a generic pointer that can point to any data type. It must be cast to the appropriate type before dereferencing.",
+    keyPoints:["Declared as: void *ptr;","Cannot be dereferenced directly — must cast first","Used in generic functions like malloc() which returns void*"],
+    tip:"Void pointer is like a universal remote — it works with everything but you have to 'switch mode' (cast) before using it."
+  },
+  {
+    topic:"Function Pointers",
+    summary:"Function pointers store the address of a function, allowing functions to be passed as arguments and called dynamically. They are the basis for callbacks.",
+    keyPoints:["Syntax: int (*fp)(int, int); declares a function pointer","Call via: fp(a, b) or (*fp)(a, b)","Used in callbacks, event handling, and strategy patterns"],
+    tip:"A function pointer is like saving a recipe's page number — later you flip to that page (call the function) without knowing which recipe in advance."
+  },
+];
+
+// ── Preset Pointers Skill ──────────────────────────────────────────────────────
+const PRESET_POINTER_SKILL={
+  id:999001,
+  name:"Pointers",
+  topics:POINTERS_TOPICS,
+  selectedTopics:POINTERS_TOPICS,
+  confidence:7,
+  difficulty:"Medium",
+  lastPracticed:Date.now()-2*3600000,
+  baseStrength:78,
+  history:[
+    {date:Date.now()-72*3600000,strength:95},
+    {date:Date.now()-48*3600000,strength:85},
+    {date:Date.now()-24*3600000,strength:80},
+    {date:Date.now()-2*3600000,strength:78},
+  ],
+  isPreset:true,
 };
+
+// ── State ──────────────────────────────────────────────────────────────────────
+let STATE={user:null,screen:"dashboard",skills:[],currentSkill:null,testResult:null};
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 function calcStrength(sk){
@@ -86,11 +194,8 @@ const sLabel=s=>s>=70?"Strong":s>=40?"Fading":"Weak";
 const sColor=s=>s>=70?C.strong:s>=40?C.amber:C.weak;
 const sBg=s=>s>=70?C.strongBg:s>=40?C.amberBg:C.weakBg;
 const sBd=s=>s>=70?C.strongBd:s>=40?C.amberBd:C.weakBd;
-
-function go(screen){
-  STATE.screen=screen;
-  render();
-}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function go(screen){STATE.screen=screen;render();}
 
 function el(tag,attrs={},children){
   const e=document.createElement(tag);
@@ -102,23 +207,19 @@ function el(tag,attrs={},children){
   }
   const kids=children==null?[]:(Array.isArray(children)?children:[children]);
   for(const c of kids){
-    if(c==null||c===false||c===undefined)continue;
+    if(c==null||c===false)continue;
     if(typeof c==="string"||typeof c==="number")e.appendChild(document.createTextNode(String(c)));
     else if(c instanceof Node)e.appendChild(c);
   }
   return e;
 }
 
-// ── AI call ────────────────────────────────────────────────────────────────────
-const WORKER_URL = "https://dawn-violet-730e.qwerty123456zxy.workers.dev/"; // e.g. https://skillvault-proxy.yourname.workers.dev
-
+// ── AI (graceful fallback) ─────────────────────────────────────────────────────
+const WORKER_URL="https://dawn-violet-730e.qwerty123456zxy.workers.dev/";
 async function callAI(prompt){
+  if(!WORKER_URL||WORKER_URL.includes("YOUR_CLOUDFLARE")){throw new Error("no_api");}
   const fullPrompt="Return only valid JSON, no markdown fences, no explanation.\n\n"+prompt;
-  const r=await fetch(WORKER_URL,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({prompt:fullPrompt})
-  });
+  const r=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:fullPrompt})});
   const d=await r.json();
   const txt=d.text||"{}";
   return JSON.parse(txt.replace(/```json|```/g,"").trim());
@@ -131,7 +232,6 @@ function makeCard(style={},children=[]){
   children.forEach(c=>{if(c)d.appendChild(c);});
   return d;
 }
-
 function makeBtn(text,cls,onClick,style={}){
   const b=el("button",{className:`btn ${cls}`,onClick});
   Object.assign(b.style,style);
@@ -139,146 +239,346 @@ function makeBtn(text,cls,onClick,style={}){
   else b.appendChild(text);
   return b;
 }
-
 function makeSpinner(text){
   const w=el("div",{className:"spinner-wrap"});
   w.appendChild(el("div",{className:"spinner"}));
-  if(text)w.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,fontWeight:"500",textAlign:"center",lineHeight:"1.6"}},text.split("\n")));
+  if(text)w.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,fontWeight:"500",textAlign:"center",lineHeight:"1.6"}},text));
   return w;
 }
-
 function makePill(s,label){
   const p=el("span",{className:"pill"});
   p.textContent=label||sLabel(s);
   Object.assign(p.style,{background:sBg(s),color:sColor(s)});
   return p;
 }
-
 function makeBar(val){
   const wrap=el("div",{className:"bar-wrap"});
-  const fill=el("div",{className:"bar-fill",style:{width:`${val}%`,background:sColor(val)}});
-  wrap.appendChild(fill);
+  wrap.appendChild(el("div",{className:"bar-fill",style:{width:`${val}%`,background:sColor(val)}}));
   return wrap;
 }
-
 function makeStrengthRing(val,size=72){
   const ns=document.createElementNS("http://www.w3.org/2000/svg","svg");
   ns.setAttribute("width",size);ns.setAttribute("height",size);
   ns.style.transform="rotate(-90deg)";ns.style.flexShrink="0";
   const r=size/2-6,c=2*Math.PI*r,col=sColor(val);
-  const bg=document.createElementNS("http://www.w3.org/2000/svg","circle");
-  bg.setAttribute("cx",size/2);bg.setAttribute("cy",size/2);bg.setAttribute("r",r);
-  bg.setAttribute("fill","none");bg.setAttribute("stroke",C.border);bg.setAttribute("stroke-width","5.5");
-  const fg=document.createElementNS("http://www.w3.org/2000/svg","circle");
-  fg.setAttribute("cx",size/2);fg.setAttribute("cy",size/2);fg.setAttribute("r",r);
-  fg.setAttribute("fill","none");fg.setAttribute("stroke",col);fg.setAttribute("stroke-width","5.5");
-  fg.setAttribute("stroke-dasharray",`${c*val/100} ${c}`);fg.setAttribute("stroke-linecap","round");
-  fg.style.transition="stroke-dasharray 1s ease";
+  function circ(stroke,dash){
+    const e=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    e.setAttribute("cx",size/2);e.setAttribute("cy",size/2);e.setAttribute("r",r);
+    e.setAttribute("fill","none");e.setAttribute("stroke",stroke);e.setAttribute("stroke-width","5.5");
+    if(dash)e.setAttribute("stroke-dasharray",dash);
+    if(dash)e.setAttribute("stroke-linecap","round");
+    return e;
+  }
+  ns.appendChild(circ(C.border));
+  ns.appendChild(circ(col,`${c*val/100} ${c}`));
   const txt=document.createElementNS("http://www.w3.org/2000/svg","text");
   txt.setAttribute("x",size/2);txt.setAttribute("y",size/2);
   txt.setAttribute("text-anchor","middle");txt.setAttribute("dominant-baseline","central");
   txt.style.transform=`rotate(90deg)`;txt.style.transformOrigin=`${size/2}px ${size/2}px`;
   txt.style.fill=col;txt.style.fontSize="14px";txt.style.fontWeight="800";
   txt.style.fontFamily="'Plus Jakarta Sans',sans-serif";txt.textContent=`${val}%`;
-  ns.appendChild(bg);ns.appendChild(fg);ns.appendChild(txt);
-  return ns;
+  ns.appendChild(txt);return ns;
 }
-
-function makeBackBtn(onClick){
-  return el("button",{className:"back-btn",onClick},"←");
-}
+function makeBackBtn(onClick){return el("button",{className:"back-btn",onClick},"←");}
 
 // ── Bottom Nav ─────────────────────────────────────────────────────────────────
 function makeBottomNav(){
   const nav=el("nav",{className:"bottom-nav"});
-  const tabs=[{id:"dashboard",icon:"⊞",label:"Home"},{id:"skills",icon:"◈",label:"Skills"},{id:"add",icon:"+",label:"Add",isAdd:true},{id:"profile",icon:"◎",label:"Profile"}];
-  tabs.forEach(t=>{
+  [{id:"dashboard",icon:"⊞",label:"Home"},{id:"skills",icon:"◈",label:"Skills"},{id:"add",icon:"+",label:"Add",isAdd:true},{id:"profile",icon:"◎",label:"Profile"}].forEach(t=>{
     if(t.isAdd){
       const btn=el("button",{className:"nav-tab",onClick:()=>go("add")});
-      const plus=el("div",{style:{width:"46px",height:"46px",borderRadius:"15px",background:C.brand,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"22px",color:"#fff",boxShadow:"0 4px 14px rgba(37,99,235,.38)"}},"+"     );
-      btn.appendChild(plus);nav.appendChild(btn);
+      btn.appendChild(el("div",{style:{width:"46px",height:"46px",borderRadius:"15px",background:C.brand,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"22px",color:"#fff",boxShadow:"0 4px 14px rgba(37,99,235,.38)"}},"+ "));
+      nav.appendChild(btn);
     } else {
-      const active=["dashboard","skills","profile"].includes(STATE.screen)&&STATE.screen===t.id;
+      const active=STATE.screen===t.id;
       const btn=el("button",{className:"nav-tab",onClick:()=>go(t.id)});
-      const icon=el("span",{className:"nav-icon",style:{color:active?C.brand:C.text3}},t.icon);
-      const label=el("span",{className:"nav-label",style:{color:active?C.brand:C.text3}},t.label);
-      btn.appendChild(icon);btn.appendChild(label);nav.appendChild(btn);
+      btn.appendChild(el("span",{className:"nav-icon",style:{color:active?C.brand:C.text3}},t.icon));
+      btn.appendChild(el("span",{className:"nav-label",style:{color:active?C.brand:C.text3}},t.label));
+      nav.appendChild(btn);
     }
   });
   return nav;
 }
 
-// ── Login Screen ───────────────────────────────────────────────────────────────
+// ── Decay Graph ────────────────────────────────────────────────────────────────
+function makeDecayGraph(sk){
+  const W=390,H=210,PL=44,PR=28,PT=14,PB=36;
+  const gW=W-PL-PR,gH=H-PT-PB,now=Date.now();
+  const dm=sk.difficulty==="Hard"?0.65:sk.difficulty==="Medium"?1.0:1.5;
+  const history=sk.history||[];
+  const lastEntry=history.length>0?history[history.length-1]:{date:now,strength:sk.baseStrength};
+  const anchorMs=lastEntry.date,anchorStr=lastEntry.strength,anchorConf=sk.confidence;
+  const windowStartMs=now-48*3600000,windowEndMs=now+96*3600000,totalMs=windowEndMs-windowStartMs;
+  function toPx(ms){return PL+(ms-windowStartMs)/totalMs*gW;}
+  function vToPx(v){return PT+gH-(v/100)*gH;}
+  function decayVal(h){const hl=24*dm*(anchorConf/10)*2.2;return Math.min(100,Math.max(2,anchorStr*Math.pow(0.5,h/hl)));}
+  const pastPts=[],futurePts=[];
+  for(let i=0;i<=200;i++){
+    const ms=windowStartMs+(i/200)*totalMs;
+    const h=(ms-anchorMs)/3600000;
+    let v=h<=0?Math.min(100,anchorStr/Math.pow(0.5,h/(24*dm*(anchorConf/10)*2.2))):decayVal(h);
+    v=Math.min(100,Math.max(2,v));
+    const px=toPx(ms),py=vToPx(v);
+    if(ms<=now)pastPts.push([px,py]);else futurePts.push([px,py]);
+  }
+  if(pastPts.length&&futurePts.length)futurePts.unshift(pastPts[pastPts.length-1]);
+  function pts2path(pts){
+    if(!pts.length)return"";
+    let d=`M${pts[0][0]},${pts[0][1]}`;
+    for(let i=1;i<pts.length;i++){const[x,y]=pts[i],[px,py]=pts[i-1];const cx=(x+px)/2;d+=` C${cx},${py} ${cx},${y} ${x},${y}`;}
+    return d;
+  }
+  const svgNS="http://www.w3.org/2000/svg";
+  function s(tag,attrs={}){const e=document.createElementNS(svgNS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);return e;}
+  const svg=s("svg",{width:"100%",height:H,viewBox:`0 0 ${W} ${H}`});svg.style.overflow="visible";
+  const defs=s("defs");
+  const grad=s("linearGradient",{id:"dpg",x1:"0%",y1:"0%",x2:"100%",y2:"0%"});
+  const gs=s("stop",{offset:"0%","stop-color":C.strong,"stop-opacity":"0.9"});
+  const ge=s("stop",{offset:"100%","stop-color":C.brand,"stop-opacity":"1"});
+  grad.appendChild(gs);grad.appendChild(ge);defs.appendChild(grad);svg.appendChild(defs);
+  [0,25,50,75,100].forEach(pct=>{
+    const y=vToPx(pct);
+    svg.appendChild(s("line",{x1:PL,y1:y,x2:W-PR,y2:y,stroke:"#E8ECF6","stroke-width":"1","stroke-dasharray":pct===0||pct===100?"none":"4 4"}));
+    const t=s("text",{x:PL-6,y:y+4,"text-anchor":"end","font-size":"9","fill":C.text3,"font-family":"'DM Mono',monospace"});
+    t.textContent=`${pct}%`;svg.appendChild(t);
+  });
+  const nowX=toPx(now);
+  svg.appendChild(s("line",{x1:nowX,y1:PT,x2:nowX,y2:PT+gH,stroke:C.brand,"stroke-width":"1.5","stroke-dasharray":"5 4",opacity:"0.7"}));
+  const nl=s("text",{x:nowX,y:PT-3,"text-anchor":"middle","font-size":"9","fill":C.brand,"font-weight":"700","font-family":"'Plus Jakarta Sans',sans-serif"});
+  nl.textContent="NOW";svg.appendChild(nl);
+  [{v:70,label:"Strong",col:C.strong},{v:40,label:"Fading",col:C.amber}].forEach(({v,label,col})=>{
+    const y=vToPx(v);
+    svg.appendChild(s("line",{x1:PL,y1:y,x2:W-PR,y2:y,stroke:col,"stroke-width":"1","stroke-dasharray":"3 5",opacity:"0.5"}));
+    const t=s("text",{x:W-PR+2,y:y+4,"font-size":"8","fill":col,"font-weight":"700","font-family":"'Plus Jakarta Sans',sans-serif"});
+    t.textContent=label;svg.appendChild(t);
+  });
+  if(pastPts.length>1){const ap=pts2path(pastPts)+` L${pastPts[pastPts.length-1][0]},${PT+gH} L${pastPts[0][0]},${PT+gH} Z`;svg.appendChild(s("path",{d:ap,fill:C.brand,opacity:"0.08"}));}
+  if(futurePts.length>1){const fp=pts2path(futurePts)+` L${futurePts[futurePts.length-1][0]},${PT+gH} L${futurePts[0][0]},${PT+gH} Z`;svg.appendChild(s("path",{d:fp,fill:C.amber,opacity:"0.07"}));}
+  if(pastPts.length>1)svg.appendChild(s("path",{d:pts2path(pastPts),fill:"none",stroke:"url(#dpg)","stroke-width":"2.5","stroke-linecap":"round"}));
+  if(futurePts.length>1)svg.appendChild(s("path",{d:pts2path(futurePts),fill:"none",stroke:C.amber,"stroke-width":"2","stroke-dasharray":"6 4","stroke-linecap":"round",opacity:"0.85"}));
+  history.forEach(h=>{const hx=toPx(h.date),hy=vToPx(h.strength);if(hx<PL||hx>W-PR)return;svg.appendChild(s("circle",{cx:hx,cy:hy,r:"5",fill:"#fff",stroke:C.brand,"stroke-width":"2.5"}));});
+  const curS=calcStrength(sk);
+  svg.appendChild(s("circle",{cx:nowX,cy:vToPx(curS),r:"6",fill:C.brand,stroke:"#fff","stroke-width":"2.5"}));
+  let critX=null;
+  for(let i=1;i<futurePts.length;i++){if(futurePts[i][1]>=vToPx(40)&&futurePts[i-1][1]<vToPx(40)){critX=futurePts[i][0];break;}}
+  if(critX&&critX>nowX&&critX<W-PR){
+    svg.appendChild(s("line",{x1:critX,y1:PT,x2:critX,y2:PT+gH,stroke:C.weak,"stroke-width":"1","stroke-dasharray":"4 4",opacity:"0.6"}));
+    const ct=s("text",{x:critX+3,y:PT+12,"font-size":"8","fill":C.weak,"font-weight":"700","font-family":"'Plus Jakarta Sans',sans-serif"});
+    ct.textContent="⚠ Review";svg.appendChild(ct);
+  }
+  const tooltip=s("g",{opacity:"0"});tooltip.style.pointerEvents="none";
+  const ttRect=s("rect",{rx:"6",ry:"6",fill:C.text,opacity:"0.92"});
+  const ttTxt=s("text",{"font-size":"10","fill":"#fff","font-family":"'Plus Jakarta Sans',sans-serif","font-weight":"600","text-anchor":"middle"});
+  const ttLine=s("line",{stroke:C.text3,"stroke-width":"1","stroke-dasharray":"3 3"});
+  tooltip.appendChild(ttLine);tooltip.appendChild(ttRect);tooltip.appendChild(ttTxt);svg.appendChild(tooltip);
+  const hit=s("rect",{x:PL,y:PT,width:gW,height:gH,fill:"transparent"});hit.style.cursor="crosshair";
+  hit.addEventListener("mousemove",e=>{
+    const rect=svg.getBoundingClientRect();
+    const ratio=(e.clientX-rect.left-PL*rect.width/W)/((gW)*rect.width/W);
+    if(ratio<0||ratio>1){tooltip.setAttribute("opacity","0");return;}
+    const ms=windowStartMs+ratio*totalMs,h=(ms-anchorMs)/3600000;
+    let v=h<=0?Math.min(100,anchorStr/Math.pow(0.5,h/(24*dm*(anchorConf/10)*2.2))):decayVal(h);
+    v=Math.min(100,Math.max(2,Math.round(v)));
+    const px=PL+ratio*gW,py=vToPx(v);
+    const lbl=h>0?`+${Math.round(h)}h`:`${Math.round(h)}h`;
+    const txt=`${v}%  (${lbl})`;ttTxt.textContent=txt;
+    const tw=txt.length*6+16;let tx=px-tw/2;tx=Math.max(PL,Math.min(W-PR-tw,tx));
+    ttRect.setAttribute("x",tx);ttRect.setAttribute("y",py-28);ttRect.setAttribute("width",tw);ttRect.setAttribute("height",18);
+    ttTxt.setAttribute("x",tx+tw/2);ttTxt.setAttribute("y",py-15);
+    ttLine.setAttribute("x1",px);ttLine.setAttribute("y1",py);ttLine.setAttribute("x2",px);ttLine.setAttribute("y2",PT+gH);
+    tooltip.setAttribute("opacity","1");
+  });
+  hit.addEventListener("mouseleave",()=>tooltip.setAttribute("opacity","0"));
+  svg.appendChild(hit);
+  [-48,-24,0,24,48,72,96].forEach(hOff=>{
+    const ms=now+hOff*3600000,px=toPx(ms);
+    if(px<PL||px>W-PR)return;
+    const t=s("text",{x:px,y:H-4,"text-anchor":"middle","font-size":"9","fill":C.text3,"font-family":"'DM Mono',monospace"});
+    t.textContent=hOff===0?"now":hOff>0?`+${hOff}h`:`${hOff}h`;svg.appendChild(t);
+  });
+  const card=makeCard({marginBottom:"14px"});
+  const inner=el("div",{style:{padding:"20px 22px 16px"}});
+  const titleRow=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"14px"}});
+  titleRow.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.text}},"Memory Decay Curve"));
+  const legend=el("div",{style:{display:"flex",gap:"12px"}});
+  [{col:C.brand,lbl:"Past"},{col:C.amber,lbl:"Predicted",dash:true}].forEach(({col,lbl,dash})=>{
+    const row=el("div",{style:{display:"flex",alignItems:"center",gap:"5px"}});
+    const line=el("div",{style:{width:"18px",height:"2.5px",background:col,borderRadius:"99px",opacity:dash?"0.8":"1"}});
+    row.appendChild(line);row.appendChild(el("span",{style:{fontSize:"10px",fontWeight:"600",color:C.text3}},lbl));
+    legend.appendChild(row);
+  });
+  titleRow.appendChild(legend);inner.appendChild(titleRow);inner.appendChild(svg);card.appendChild(inner);
+  return card;
+}
+// ── Revision Sheet ─────────────────────────────────────────────────────────────
+function makeRevisionSheet(skill,onClose,onDone){
+  let notes=[],active=0,read=new Set(),sheetState="loading";
+  const overlay=el("div",{className:"overlay",onClick:e=>{if(e.target===overlay)onClose();}});
+  const sheet=el("div",{className:"sheet"});
+  const dragWrap=el("div",{style:{display:"flex",justifyContent:"center",padding:"14px 0 6px"}});
+  dragWrap.appendChild(el("div",{style:{width:"36px",height:"4px",borderRadius:"99px",background:C.border}}));
+  sheet.appendChild(dragWrap);
+  const sheetHdr=el("div",{style:{padding:"10px 22px 16px",borderBottom:`1px solid ${C.border}`}});
+  const hdrTop=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"12px"}});
+  const hdrLeft=el("div");
+  const badgeRow=el("div",{style:{display:"flex",alignItems:"center",gap:"8px",marginBottom:"4px"}});
+  badgeRow.appendChild(el("span",{style:{fontSize:"16px"}},"📖"));
+  badgeRow.appendChild(el("span",{style:{fontSize:"12px",fontWeight:"700",color:C.purple,letterSpacing:".3px"}},"AI REVISION NOTES"));
+  hdrLeft.appendChild(badgeRow);
+  hdrLeft.appendChild(el("h2",{style:{fontSize:"20px",fontWeight:"800",color:C.text,letterSpacing:"-.3px"}},skill.name));
+  const hdrRight=el("div",{style:{display:"flex",alignItems:"center",gap:"10px"}});
+  const cntBadge=el("span",{style:{fontSize:"12px",fontWeight:"700",color:C.brand,background:C.brandLight,padding:"5px 12px",borderRadius:"99px",display:"none"}});
+  const closeBtn=el("button",{style:{width:"32px",height:"32px",borderRadius:"10px",background:C.bg,border:`1px solid ${C.border}`,cursor:"pointer",fontSize:"16px",display:"flex",alignItems:"center",justifyContent:"center",color:C.text3},onClick:onClose},"×");
+  hdrRight.appendChild(cntBadge);hdrRight.appendChild(closeBtn);
+  hdrTop.appendChild(hdrLeft);hdrTop.appendChild(hdrRight);sheetHdr.appendChild(hdrTop);
+  const tabsRow=el("div",{style:{display:"flex",gap:"6px",overflowX:"auto",paddingBottom:"4px"}});
+  sheetHdr.appendChild(tabsRow);sheet.appendChild(sheetHdr);
+  const body=el("div",{className:"sheet-body"});
+  sheet.appendChild(body);
+  const footer=el("div",{style:{padding:"14px 22px 28px",borderTop:`1px solid ${C.border}`}});
+  sheet.appendChild(footer);
+  overlay.appendChild(sheet);
+
+  function renderTabs(){
+    tabsRow.innerHTML="";
+    notes.forEach((n,i)=>{
+      const isActive=active===i,isRead=read.has(i);
+      const t=el("button",{style:{flexShrink:"0",padding:"7px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",cursor:"pointer",border:"none",transition:"all .15s",background:isActive?C.purple:isRead?C.strongBg:C.bg,color:isActive?"#fff":isRead?C.strong:C.text3,boxShadow:isActive?"0 2px 8px rgba(124,58,237,.3)":"none"},onClick:()=>{active=i;read.add(i);renderContent();renderTabs();renderFooter();}},`${isRead&&!isActive?"✓ ":""}${n.topic}`);
+      tabsRow.appendChild(t);
+    });
+  }
+  function renderContent(){
+    body.innerHTML="";
+    if(sheetState==="loading"){body.appendChild(makeSpinner(`Loading revision notes for ${skill.name}…`));return;}
+    if(sheetState==="error"){
+      const errWrap=el("div",{style:{textAlign:"center",padding:"40px 0"}});
+      errWrap.appendChild(el("p",{style:{fontSize:"16px",marginBottom:"6px"}},"😕"));
+      errWrap.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,marginBottom:"22px",lineHeight:"1.6"}},"Could not load notes. API credits may be exhausted."));
+      errWrap.appendChild(makeBtn("Try Again","btn-ghost",()=>loadNotes(),{maxWidth:"180px",margin:"0 auto"}));
+      body.appendChild(errWrap);return;
+    }
+    if(!notes.length)return;
+    const n=notes[active];
+    const wrap=el("div",{style:{animation:"popIn .3s ease"}});
+    const topicHdr=el("div",{style:{marginBottom:"20px"}});
+    const topicRow=el("div",{style:{display:"flex",alignItems:"center",gap:"10px",marginBottom:"8px"}});
+    topicRow.appendChild(el("div",{style:{width:"28px",height:"28px",borderRadius:"9px",background:C.purpleBg,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"13px",fontWeight:"800",color:C.purple}},`${active+1}`));
+    topicRow.appendChild(el("h3",{style:{fontSize:"21px",fontWeight:"800",color:C.text,letterSpacing:"-.4px"}},n.topic));
+    topicHdr.appendChild(topicRow);
+    topicHdr.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,lineHeight:"1.8"}},n.summary));
+    wrap.appendChild(topicHdr);
+    const kp=el("div",{style:{background:C.brandLight,borderRadius:"16px",padding:"18px 20px",border:`1px solid ${C.midBd}`,marginBottom:"16px"}});
+    kp.appendChild(el("p",{style:{fontSize:"11px",fontWeight:"700",color:C.brand,letterSpacing:"1px",marginBottom:"14px"}},"KEY POINTS"));
+    const kpList=el("div",{style:{display:"flex",flexDirection:"column",gap:"12px"}});
+    n.keyPoints.forEach((pt,j)=>{
+      const row=el("div",{style:{display:"flex",gap:"12px",alignItems:"flex-start"}});
+      row.appendChild(el("span",{style:{minWidth:"24px",height:"24px",borderRadius:"8px",background:C.brand,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"11px",fontWeight:"800",color:"#fff",marginTop:"1px",flexShrink:"0"}},`${j+1}`));
+      row.appendChild(el("p",{style:{fontSize:"13px",color:C.text,lineHeight:"1.65",fontWeight:"500"}},pt));
+      kpList.appendChild(row);
+    });
+    kp.appendChild(kpList);wrap.appendChild(kp);
+    const tip=el("div",{style:{background:C.amberBg,borderRadius:"14px",padding:"15px 18px",border:`1px solid ${C.amberBd}`,marginBottom:"24px",display:"flex",gap:"12px",alignItems:"flex-start"}});
+    tip.appendChild(el("span",{style:{fontSize:"22px",flexShrink:"0"}},"💡"));
+    const tipInner=el("div");
+    tipInner.appendChild(el("p",{style:{fontSize:"11px",fontWeight:"700",color:C.amber,letterSpacing:".8px",marginBottom:"5px"}},"MEMORY TIP"));
+    tipInner.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,lineHeight:"1.7",fontStyle:"italic"}},n.tip));
+    tip.appendChild(tipInner);wrap.appendChild(tip);
+    const navRow=el("div",{style:{display:"flex",gap:"10px"}});
+    if(active>0){navRow.appendChild(makeBtn("← Prev","btn-secondary btn-small",()=>{active--;read.add(active);renderContent();renderTabs();renderFooter();},{flex:"1"}));}
+    if(active<notes.length-1){navRow.appendChild(makeBtn("Next →","btn-ghost btn-small",()=>{active++;read.add(active);renderContent();renderTabs();renderFooter();},{flex:"1"}));}
+    wrap.appendChild(navRow);
+    const dots=el("div",{className:"progress-dots"});
+    notes.forEach((_,i)=>{dots.appendChild(el("div",{className:"dot",style:{width:active===i?"20px":"6px",background:active===i?C.purple:read.has(i)?C.strong:C.border},onClick:()=>{active=i;read.add(i);renderContent();renderTabs();renderFooter();}}));});
+    wrap.appendChild(dots);body.appendChild(wrap);
+  }
+  function renderFooter(){
+    footer.innerHTML="";
+    const allRead=notes.length>0&&read.size>=notes.length;
+    if(allRead){footer.appendChild(makeBtn("✓ Done Revising — Boost Strength +15%","btn-success",onDone));}
+    else{
+      const prog=el("div",{style:{height:"4px",background:C.border,borderRadius:"99px",marginBottom:"12px",overflow:"hidden"}});
+      prog.appendChild(el("div",{style:{height:"100%",width:`${notes.length?(read.size/notes.length)*100:0}%`,background:C.purple,borderRadius:"99px",transition:"width .4s ease"}}));
+      footer.appendChild(prog);
+      const remaining=notes.length-read.size;
+      const b=makeBtn(`${remaining} topic${remaining!==1?"s":""} left to read`,"btn-secondary");b.disabled=true;footer.appendChild(b);
+    }
+  }
+  async function loadNotes(){
+    sheetState="loading";renderContent();renderFooter();
+    // Use hardcoded notes for Pointers skill
+    if(skill.isPreset||skill.name==="Pointers"){
+      notes=POINTERS_NOTES;read=new Set([0]);active=0;sheetState="ready";
+      cntBadge.style.display="inline";cntBadge.textContent=`${read.size}/${notes.length}`;
+      renderTabs();renderContent();renderFooter();return;
+    }
+    try{
+      const topicsStr=skill.selectedTopics.slice(0,8).join(", ");
+      const res=await callAI(`Create concise, student-friendly study notes for the skill "${skill.name}". Cover these specific topics: ${topicsStr}. For EACH topic return: topic (string), summary (2-sentence string), keyPoints (array of 3 strings max 15 words each), tip (string max 25 words). Return JSON: {"notes":[{"topic":"...","summary":"...","keyPoints":["...","...","..."],"tip":"..."},...]}. Include ALL topics listed.`);
+      if(!res.notes?.length)throw new Error();
+      notes=res.notes;read=new Set([0]);active=0;sheetState="ready";
+      cntBadge.style.display="inline";cntBadge.textContent=`${read.size}/${notes.length}`;
+      renderTabs();renderContent();renderFooter();
+    }catch{sheetState="error";renderContent();}
+  }
+  renderContent();renderFooter();loadNotes();
+  return overlay;
+}
+
+// ── Login ──────────────────────────────────────────────────────────────────────
 function renderLogin(){
-  const root=document.getElementById("root");
-  root.innerHTML="";
+  const root=document.getElementById("root");root.innerHTML="";
   const wrap=el("div",{style:{minHeight:"100vh",background:"linear-gradient(160deg,#EFF6FF 0%,#F4F6FB 60%)",display:"flex",flexDirection:"column",justifyContent:"center",padding:"40px 24px"}});
   const anim=el("div",{style:{animation:"fadeUp .55s ease"}});
-
-  // Header
   const hdr=el("div",{style:{textAlign:"center",marginBottom:"40px"}});
-  const logo=el("div",{style:{width:"72px",height:"72px",borderRadius:"24px",background:C.brand,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"34px",margin:"0 auto 18px",boxShadow:"0 10px 28px rgba(37,99,235,.32)"}},"🧠");
-  const h1=el("h1",{style:{fontSize:"32px",fontWeight:"800",color:C.text,letterSpacing:"-1px"}},"SkillVault");
-  const sub=el("p",{style:{fontSize:"15px",color:C.text3,marginTop:"8px"}},"Track, predict & never forget");
-  hdr.appendChild(logo);hdr.appendChild(h1);hdr.appendChild(sub);
-
-  // Card
+  hdr.appendChild(el("div",{style:{width:"72px",height:"72px",borderRadius:"24px",background:C.brand,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"34px",margin:"0 auto 18px",boxShadow:"0 10px 28px rgba(37,99,235,.32)"}},"🧠"));
+  hdr.appendChild(el("h1",{style:{fontSize:"32px",fontWeight:"800",color:C.text,letterSpacing:"-1px"}},"SkillVault"));
+  hdr.appendChild(el("p",{style:{fontSize:"15px",color:C.text3,marginTop:"8px"}},"Track, predict & never forget"));
   const card=makeCard({maxWidth:"400px",margin:"0 auto"});
   const inner=el("div",{style:{padding:"32px 24px"}});
-  const cardH=el("h2",{style:{fontSize:"20px",fontWeight:"800",color:C.text,marginBottom:"22px"}},"Sign In");
-
+  inner.appendChild(el("h2",{style:{fontSize:"20px",fontWeight:"800",color:C.text,marginBottom:"22px"}},"Sign In"));
   const emailInp=el("input",{className:"inp",type:"email",placeholder:"Email address"});
   const passInp=el("input",{className:"inp",type:"password",placeholder:"Password"});
   const errP=el("p",{style:{fontSize:"13px",color:C.weak,textAlign:"center",display:"none"}});
-
   function submit(){
     const email=emailInp.value.trim(),pass=passInp.value;
     if(!email.includes("@")){errP.textContent="Enter a valid email";errP.style.display="block";return;}
     if(pass.length<4){errP.textContent="Password must be 4+ characters";errP.style.display="block";return;}
     STATE.user={email,name:email.split("@")[0]};
+    // Add preset Pointers skill on first login
+    if(!STATE.skills.find(s=>s.id===999001))STATE.skills.unshift({...PRESET_POINTER_SKILL,lastPracticed:Date.now()-2*3600000});
     STATE.screen="dashboard";render();
   }
   passInp.addEventListener("keydown",e=>{if(e.key==="Enter")submit();});
-
-  const signBtn=makeBtn("Sign In →","btn-primary",submit,{marginTop:"6px"});
-  const hint=el("p",{style:{textAlign:"center",fontSize:"12px",color:C.text3,marginTop:"18px"}},"Any email + 4-char password works");
-
   const col=el("div",{style:{display:"flex",flexDirection:"column",gap:"13px"}});
-  col.appendChild(emailInp);col.appendChild(passInp);col.appendChild(errP);col.appendChild(signBtn);
-  inner.appendChild(cardH);inner.appendChild(col);inner.appendChild(hint);
+  col.appendChild(emailInp);col.appendChild(passInp);col.appendChild(errP);
+  col.appendChild(makeBtn("Sign In →","btn-primary",submit,{marginTop:"6px"}));
+  inner.appendChild(col);
+  inner.appendChild(el("p",{style:{textAlign:"center",fontSize:"12px",color:C.text3,marginTop:"18px"}},"Any email + 4-char password works"));
   card.appendChild(inner);anim.appendChild(hdr);anim.appendChild(card);wrap.appendChild(anim);root.appendChild(wrap);
-}
-
-// ── Dashboard ──────────────────────────────────────────────────────────────────
+  }
+  // ── Dashboard ──────────────────────────────────────────────────────────────────
 function renderDashboard(){
   const root=document.getElementById("root");root.innerHTML="";
   const screen=el("div",{className:"screen"});
-
-  // Header
   const hdrDiv=el("div",{style:{marginBottom:"26px"}});
   hdrDiv.appendChild(el("p",{style:{fontSize:"12px",fontWeight:"600",color:C.text3,letterSpacing:".5px"}},"Good day 👋"));
   hdrDiv.appendChild(el("h1",{style:{fontSize:"27px",fontWeight:"800",color:C.text,letterSpacing:"-.6px",marginTop:"3px"}},"Dashboard"));
   screen.appendChild(hdrDiv);
-
   const enriched=STATE.skills.map(s=>({...s,_s:calcStrength(s)})).sort((a,b)=>a._s-b._s);
   const avg=enriched.length?Math.round(enriched.reduce((a,s)=>a+s._s,0)/enriched.length):0;
   const weak=enriched.filter(s=>s._s<40).length;
-
   if(STATE.skills.length>0){
     const statsGrid=el("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"10px",marginBottom:"22px"}});
     [{l:"Skills",v:STATE.skills.length,c:C.brand},{l:"Avg Strength",v:`${avg}%`,c:sColor(avg)},{l:"Need Review",v:weak,c:C.weak}].forEach(x=>{
-      const card=makeCard();
-      const inner=el("div",{style:{padding:"16px 12px",textAlign:"center"}});
-      inner.appendChild(el("div",{style:{fontSize:"20px",fontWeight:"800",color:x.c}},x.v));
+      const card=makeCard();const inner=el("div",{style:{padding:"16px 12px",textAlign:"center"}});
+      inner.appendChild(el("div",{style:{fontSize:"20px",fontWeight:"800",color:x.c}},String(x.v)));
       inner.appendChild(el("div",{style:{fontSize:"10px",color:C.text3,fontWeight:"600",marginTop:"3px",lineHeight:"1.4"}},x.l));
       card.appendChild(inner);statsGrid.appendChild(card);
     });
     screen.appendChild(statsGrid);
   }
-
   if(enriched.length===0){
-    const empty=makeCard();
-    const inner=el("div",{style:{padding:"52px 24px",textAlign:"center"}});
+    const empty=makeCard();const inner=el("div",{style:{padding:"52px 24px",textAlign:"center"}});
     inner.appendChild(el("div",{style:{fontSize:"52px",marginBottom:"16px"}},"📚"));
     inner.appendChild(el("h3",{style:{fontSize:"19px",fontWeight:"800",color:C.text,marginBottom:"10px"}},"No skills yet"));
     inner.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,lineHeight:"1.65",marginBottom:"26px"}},"Add your first skill — AI generates topics, tests, and personalized revision notes."));
@@ -290,7 +590,7 @@ function renderDashboard(){
       warn.appendChild(el("span",{style:{fontSize:"20px"}},"⚠️"));
       const wd=el("div");
       wd.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.weak}},`${weak} skill${weak>1?"s":""} need urgent revision`));
-      wd.appendChild(el("p",{style:{fontSize:"12px",color:"#EF4444"}},"Tap Revise to get AI notes"));
+      wd.appendChild(el("p",{style:{fontSize:"12px",color:"#EF4444"}},"Tap Revise to get notes"));
       warn.appendChild(wd);screen.appendChild(warn);
     }
     const list=el("div",{style:{display:"flex",flexDirection:"column",gap:"12px"}});
@@ -304,177 +604,135 @@ function renderDashboard(){
       row.appendChild(info);row.appendChild(makeStrengthRing(sk._s,66));
       inner.appendChild(row);inner.appendChild(makeBar(sk._s));
       const btnRow=el("div",{style:{display:"flex",gap:"8px",marginTop:"14px"}});
-      const revBtn=makeBtn("📖 Revise","btn-purple btn-small",e=>{e.stopPropagation();STATE.currentSkill=sk;go("revise");},{flex:"1"});
-      const testBtn=makeBtn("🤖 Test","btn-primary btn-small",e=>{e.stopPropagation();STATE.currentSkill=sk;go("test");},{flex:"1"});
-      btnRow.appendChild(revBtn);btnRow.appendChild(testBtn);inner.appendChild(btnRow);
+      btnRow.appendChild(makeBtn("📖 Revise","btn-purple btn-small",e=>{e.stopPropagation();STATE.currentSkill=sk;go("revise");},{flex:"1"}));
+      btnRow.appendChild(makeBtn("🤖 Test","btn-primary btn-small",e=>{e.stopPropagation();STATE.currentSkill=sk;go("test");},{flex:"1"}));
+      inner.appendChild(btnRow);
       card.addEventListener("click",()=>{STATE.currentSkill=sk;go("detail");});
       card.appendChild(inner);list.appendChild(card);
     });
     screen.appendChild(list);
   }
   root.appendChild(screen);root.appendChild(makeBottomNav());
-}
-
-
+        }
+ 
 // ── Add Skill ──────────────────────────────────────────────────────────────────
 function renderAddSkill(){
   const root=document.getElementById("root");root.innerHTML="";
   let step=1,name="",topics=[],sel=[],conf=6,diff="Medium";
   const screen=el("div",{className:"screen"});root.appendChild(screen);
-
-  function render(){
+  function renderStep(){
     screen.innerHTML="";
-    // Top header
     const hdr=el("div",{style:{display:"flex",alignItems:"center",gap:"14px",marginBottom:"26px"}});
-    hdr.appendChild(makeBackBtn(()=>{if(step>1){step--;render();}else go("dashboard");}));
+    hdr.appendChild(makeBackBtn(()=>{if(step>1){step--;renderStep();}else go("dashboard");}));
     const hinfo=el("div");
     hinfo.appendChild(el("h1",{style:{fontSize:"22px",fontWeight:"800",color:C.text,letterSpacing:"-.4px"}},"Add Skill"));
     hinfo.appendChild(el("p",{style:{fontSize:"12px",color:C.text3}},`Step ${step} of 3`));
     hdr.appendChild(hinfo);screen.appendChild(hdr);
-
-    // Progress bar
     const prog=el("div",{style:{display:"flex",gap:"6px",marginBottom:"26px"}});
-    [1,2,3].forEach(s=>{
-      prog.appendChild(el("div",{style:{flex:"1",height:"4px",borderRadius:"99px",background:s<=step?C.brand:C.border,transition:"background .3s"}}));
-    });
+    [1,2,3].forEach(s=>{prog.appendChild(el("div",{style:{flex:"1",height:"4px",borderRadius:"99px",background:s<=step?C.brand:C.border,transition:"background .3s"}}));});
     screen.appendChild(prog);
-
     const anim=el("div",{style:{animation:"fadeUp .3s ease"}});
-
     if(step===1){
       const card=makeCard();const inner=el("div",{style:{padding:"28px 24px"}});
       inner.appendChild(el("h2",{style:{fontSize:"18px",fontWeight:"800",color:C.text,marginBottom:"8px"}},"What skill are you learning?"));
       inner.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,marginBottom:"22px",lineHeight:"1.65"}},"AI will generate a complete topic map — you choose what you've studied."));
-      const inp=el("input",{className:"inp",placeholder:"e.g. Pointers, English Grammar, React Hooks…",value:name});
+      const inp=el("input",{className:"inp",placeholder:"e.g. Linked Lists, SQL, React Hooks…",value:name});
       inp.addEventListener("input",e=>name=e.target.value);
       const errP=el("p",{style:{fontSize:"13px",color:C.weak,marginTop:"10px",display:"none"}});
+      const loadWrap=el("div");
       const genBtn=makeBtn("Generate Topics →","btn-primary",async()=>{
         if(!name.trim())return;
-        genBtn.disabled=true;genBtn.textContent="Generating with AI…";
-        errP.style.display="none";
-        const loadWrap=el("div");loadWrap.appendChild(makeSpinner("AI is mapping your skill…"));inner.appendChild(loadWrap);
+        genBtn.disabled=true;genBtn.textContent="Generating with AI…";errP.style.display="none";
+        loadWrap.innerHTML="";loadWrap.appendChild(makeSpinner("AI is mapping your skill…"));
         try{
           const r=await callAI(`Generate 10-14 specific subtopics for the skill "${name}". Return JSON: {"topics":["topic1",...]}`);
-          topics=r.topics||[];sel=[...topics];step=2;render();
-        }catch{errP.textContent="Could not generate topics. Try again.";errP.style.display="block";}
+          topics=r.topics||[];sel=[...topics];step=2;renderStep();
+        }catch(e){
+          loadWrap.innerHTML="";
+          if(e.message==="no_api"||String(e).includes("no_api")){errP.textContent="API not configured. Add your Cloudflare Worker URL to use AI topic generation.";}
+          else{errP.textContent="Could not generate topics. Check API credits or try again.";}
+          errP.style.display="block";
+        }
         genBtn.disabled=false;genBtn.textContent="Generate Topics →";
       },{marginTop:"18px"});
       inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&name.trim())genBtn.click();});
-      inner.appendChild(inp);inner.appendChild(errP);inner.appendChild(genBtn);
+      inner.appendChild(inp);inner.appendChild(errP);inner.appendChild(genBtn);inner.appendChild(loadWrap);
       card.appendChild(inner);anim.appendChild(card);
     }
-
     if(step===2){
       const card=makeCard();const inner=el("div",{style:{padding:"24px"}});
       const topRow=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"6px"}});
       topRow.appendChild(el("h2",{style:{fontSize:"18px",fontWeight:"800",color:C.text}},"Select Your Topics"));
       const cnt=el("span",{style:{fontSize:"12px",fontWeight:"700",color:C.brand,background:C.brandLight,padding:"4px 10px",borderRadius:"99px"}},`${sel.length}/${topics.length}`);
       topRow.appendChild(cnt);inner.appendChild(topRow);
-      inner.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,marginBottom:"18px",lineHeight:"1.6"}},"Only selected topics are used for tests & AI revision notes."));
-      const quickBtns=el("div",{style:{display:"flex",gap:"8px",marginBottom:"16px"}});
-      const allB=el("button",{style:{padding:"7px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",background:C.brandLight,color:C.brand,border:"none",cursor:"pointer"},onClick:()=>{sel=[...topics];refreshChips();}},"All");
-      const clrB=el("button",{style:{padding:"7px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",background:C.bg,color:C.text2,border:`1px solid ${C.border}`,cursor:"pointer"},onClick:()=>{sel=[];refreshChips();}},"Clear");
-      quickBtns.appendChild(allB);quickBtns.appendChild(clrB);inner.appendChild(quickBtns);
+      inner.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,marginBottom:"18px",lineHeight:"1.6"}},"Only selected topics are used for tests & revision notes."));
+      const qb=el("div",{style:{display:"flex",gap:"8px",marginBottom:"16px"}});
+      qb.appendChild(el("button",{style:{padding:"7px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",background:C.brandLight,color:C.brand,border:"none",cursor:"pointer"},onClick:()=>{sel=[...topics];refresh();}},"All"));
+      qb.appendChild(el("button",{style:{padding:"7px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",background:C.bg,color:C.text2,border:`1px solid ${C.border}`,cursor:"pointer"},onClick:()=>{sel=[];refresh();}},"Clear"));
+      inner.appendChild(qb);
       const chips=el("div",{style:{display:"flex",flexWrap:"wrap",gap:"8px",maxHeight:"260px",overflowY:"auto"}});
-      function refreshChips(){
+      const contBtn=makeBtn(`Continue → (${sel.length} selected)`,"btn-primary",()=>{if(sel.length){step=3;renderStep();}},{marginTop:"22px"});
+      contBtn.disabled=sel.length===0;
+      function refresh(){
         chips.innerHTML="";cnt.textContent=`${sel.length}/${topics.length}`;
         topics.forEach(t=>{
           const on=sel.includes(t);
-          const chip=el("button",{className:`topic-chip${on?" on":""}`,onClick:()=>{
-            if(sel.includes(t))sel=sel.filter(x=>x!==t);else sel=[...sel,t];
-            refreshChips();
-          }},on?`✓ ${t}`:t);
-          chips.appendChild(chip);
+          chips.appendChild(el("button",{className:`topic-chip${on?" on":""}`,onClick:()=>{if(sel.includes(t))sel=sel.filter(x=>x!==t);else sel=[...sel,t];refresh();}},on?`✓ ${t}`:t));
         });
-        contBtn.disabled=sel.length===0;
-        contBtn.textContent=`Continue → (${sel.length} selected)`;
+        contBtn.disabled=sel.length===0;contBtn.textContent=`Continue → (${sel.length} selected)`;
       }
-      const contBtn=makeBtn(`Continue → (${sel.length} selected)`,"btn-primary",()=>{if(sel.length)step=3;render();},{marginTop:"22px"});
-      contBtn.disabled=sel.length===0;
-      inner.appendChild(chips);inner.appendChild(contBtn);
-      card.appendChild(inner);anim.appendChild(card);
-      refreshChips();
+      inner.appendChild(chips);inner.appendChild(contBtn);card.appendChild(inner);anim.appendChild(card);refresh();
     }
-
     if(step===3){
       const card=makeCard();const inner=el("div",{style:{padding:"28px 24px"}});
       inner.appendChild(el("h2",{style:{fontSize:"18px",fontWeight:"800",color:C.text,marginBottom:"8px"}},"Rate your knowledge"));
       inner.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,marginBottom:"26px",lineHeight:"1.6"}},"This calibrates your starting memory strength."));
-
-      // Confidence slider
       const confRow=el("div",{style:{marginBottom:"28px"}});
-      const confLabel=el("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:"12px"}});
-      confLabel.appendChild(el("label",{style:{fontSize:"14px",fontWeight:"600",color:C.text}},"Confidence"));
+      const confLabelRow=el("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:"12px"}});
+      confLabelRow.appendChild(el("label",{style:{fontSize:"14px",fontWeight:"600",color:C.text}},"Confidence"));
       const confVal=el("span",{style:{fontSize:"15px",fontWeight:"800",color:C.brand,background:C.brandLight,padding:"3px 12px",borderRadius:"99px"}},`${conf}/10`);
-      confLabel.appendChild(confVal);confRow.appendChild(confLabel);
+      confLabelRow.appendChild(confVal);confRow.appendChild(confLabelRow);
       const slider=el("input",{type:"range",min:"1",max:"10",value:conf,style:{width:"100%",accentColor:C.brand}});
       slider.addEventListener("input",e=>{conf=+e.target.value;confVal.textContent=`${conf}/10`;updatePreview();});
-      const sliderHints=el("div",{style:{display:"flex",justifyContent:"space-between",fontSize:"11px",color:C.text3,marginTop:"5px"}});
-      sliderHints.appendChild(el("span",{},"Just started"));sliderHints.appendChild(el("span",{},"Expert"));
-      confRow.appendChild(slider);confRow.appendChild(sliderHints);inner.appendChild(confRow);
-
-      // Difficulty
+      const sh=el("div",{style:{display:"flex",justifyContent:"space-between",fontSize:"11px",color:C.text3,marginTop:"5px"}});
+      sh.appendChild(el("span",{},"Just started"));sh.appendChild(el("span",{},"Expert"));
+      confRow.appendChild(slider);confRow.appendChild(sh);inner.appendChild(confRow);
       const diffRow=el("div",{style:{marginBottom:"28px"}});
       diffRow.appendChild(el("label",{style:{fontSize:"14px",fontWeight:"600",color:C.text,display:"block",marginBottom:"12px"}},"Difficulty"));
-      const diffGrid=el("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"10px"}});
-      function refreshDiff(){
-        diffGrid.innerHTML="";
-        ["Easy","Medium","Hard"].forEach(d=>{
-          const active=diff===d;
-          const b=el("button",{style:{padding:"12px 0",borderRadius:"12px",fontSize:"13px",fontWeight:"600",cursor:"pointer",transition:"all .15s",border:active?`2px solid ${C.brand}`:`1.5px solid ${C.border}`,background:active?C.brandLight:C.bg,color:active?C.brand:C.text2},onClick:()=>{diff=d;refreshDiff();}},d);
-          diffGrid.appendChild(b);
-        });
-      }
-      diffRow.appendChild(diffGrid);inner.appendChild(diffRow);refreshDiff();
-
-      // Preview
+      const dg=el("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"10px"}});
+      function refreshDiff(){dg.innerHTML="";["Easy","Medium","Hard"].forEach(d=>{const a=diff===d;dg.appendChild(el("button",{style:{padding:"12px 0",borderRadius:"12px",fontSize:"13px",fontWeight:"600",cursor:"pointer",transition:"all .15s",border:a?`2px solid ${C.brand}`:`1.5px solid ${C.border}`,background:a?C.brandLight:C.bg,color:a?C.brand:C.text2},onClick:()=>{diff=d;refreshDiff();}},d));});}
+      diffRow.appendChild(dg);inner.appendChild(diffRow);refreshDiff();
       const previewBox=el("div",{style:{background:C.bg,borderRadius:"14px",padding:"16px 18px",marginBottom:"22px"}});
-      function updatePreview(){
-        previewBox.innerHTML="";
-        const initStr=Math.min(95,Math.round(conf*8.5+12));
-        [["Skill",name],["Topics selected",sel.length],["Est. Strength",`~${initStr}%`]].forEach(([k,v])=>{
-          const row=el("div",{style:{display:"flex",justifyContent:"space-between",fontSize:"13px",marginBottom:"8px"}});
-          row.appendChild(el("span",{style:{color:C.text2}},k));
-          row.appendChild(el("span",{style:{fontWeight:"700",color:C.text}},v));
-          previewBox.appendChild(row);
-        });
-      }
+      function updatePreview(){previewBox.innerHTML="";const initStr=Math.min(95,Math.round(conf*8.5+12));[["Skill",name],["Topics selected",String(sel.length)],["Est. Strength",`~${initStr}%`]].forEach(([k,v])=>{const row=el("div",{style:{display:"flex",justifyContent:"space-between",fontSize:"13px",marginBottom:"8px"}});row.appendChild(el("span",{style:{color:C.text2}},k));row.appendChild(el("span",{style:{fontWeight:"700",color:C.text}},v));previewBox.appendChild(row);});}
       inner.appendChild(previewBox);updatePreview();
-
       const saveBtn=makeBtn("Save Skill ✓","btn-primary",()=>{
         saveBtn.disabled=true;saveBtn.textContent="Saving…";
         const initStr=Math.min(95,Math.round(conf*8.5+12));
-        setTimeout(()=>{
-          STATE.skills.push({id:Date.now(),name:name.trim(),topics,selectedTopics:sel,confidence:conf,difficulty:diff,lastPracticed:Date.now(),baseStrength:initStr,history:[{date:Date.now(),strength:initStr}]});
-          go("dashboard");
-        },500);
+        setTimeout(()=>{STATE.skills.push({id:Date.now(),name:name.trim(),topics,selectedTopics:sel,confidence:conf,difficulty:diff,lastPracticed:Date.now(),baseStrength:initStr,history:[{date:Date.now(),strength:initStr}]});go("dashboard");},500);
       });
       inner.appendChild(saveBtn);card.appendChild(inner);anim.appendChild(card);
     }
-
     screen.appendChild(anim);
   }
-  render();
-
-
+  renderStep();
+  }
+  
 // ── Skills List ────────────────────────────────────────────────────────────────
 function renderSkillsList(){
   const root=document.getElementById("root");root.innerHTML="";
   let filter="all",asc=true;
   const screen=el("div",{className:"screen"});
-
   function render(){
     screen.innerHTML="";
     screen.appendChild(el("h1",{style:{fontSize:"27px",fontWeight:"800",color:C.text,letterSpacing:"-.6px",marginBottom:"22px"}},"All Skills"));
     if(STATE.skills.length>0){
-      const filterRow=el("div",{style:{display:"flex",gap:"8px",marginBottom:"18px",overflowX:"auto",paddingBottom:"4px"}});
+      const fr=el("div",{style:{display:"flex",gap:"8px",marginBottom:"18px",overflowX:"auto",paddingBottom:"4px"}});
       [[`all`,`All (${STATE.skills.length})`],["weak","⚠ Weak"],["strong","✓ Strong"]].forEach(([id,lbl])=>{
         const active=filter===id;
-        const b=el("button",{style:{padding:"8px 16px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",cursor:"pointer",whiteSpace:"nowrap",background:active?C.brand:C.surface,color:active?"#fff":C.text2,border:active?"none":`1px solid ${C.border}`},onClick:()=>{filter=id;render();}},lbl);
-        filterRow.appendChild(b);
+        fr.appendChild(el("button",{style:{padding:"8px 16px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",cursor:"pointer",whiteSpace:"nowrap",background:active?C.brand:C.surface,color:active?"#fff":C.text2,border:active?"none":`1px solid ${C.border}`},onClick:()=>{filter=id;render();}},lbl));
       });
-      const sortBtn=el("button",{style:{marginLeft:"auto",padding:"8px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",cursor:"pointer",background:C.bg,color:C.text2,border:`1px solid ${C.border}`,whiteSpace:"nowrap"},onClick:()=>{asc=!asc;render();}},asc?"↑ Weak first":"↓ Strong first");
-      filterRow.appendChild(sortBtn);screen.appendChild(filterRow);
+      fr.appendChild(el("button",{style:{marginLeft:"auto",padding:"8px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",cursor:"pointer",background:C.bg,color:C.text2,border:`1px solid ${C.border}`,whiteSpace:"nowrap"},onClick:()=>{asc=!asc;render();}},asc?"↑ Weak first":"↓ Strong first"));
+      screen.appendChild(fr);
     }
     let list=STATE.skills.map(s=>({...s,_s:calcStrength(s)}));
     if(filter==="weak")list=list.filter(s=>s._s<40);
@@ -508,138 +766,6 @@ function renderSkillsList(){
   }
   render();root.appendChild(screen);root.appendChild(makeBottomNav());
 }
-// ── Revision Sheet ─────────────────────────────────────────────────────────────
-function makeRevisionSheet(skill,onClose,onDone){
-  let notes=[],active=0,read=new Set(),sheetState="loading";
-
-  const overlay=el("div",{className:"overlay",onClick:e=>{if(e.target===overlay)onClose();}});
-  const sheet=el("div",{className:"sheet"});
-
-  // Drag handle
-  const dragWrap=el("div",{style:{display:"flex",justifyContent:"center",padding:"14px 0 6px"}});
-  dragWrap.appendChild(el("div",{style:{width:"36px",height:"4px",borderRadius:"99px",background:C.border}}));
-  sheet.appendChild(dragWrap);
-
-  // Header
-  const sheetHdr=el("div",{style:{padding:"10px 22px 16px",borderBottom:`1px solid ${C.border}`}});
-  const hdrTop=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"12px"}});
-  const hdrLeft=el("div");
-  const badgeRow=el("div",{style:{display:"flex",alignItems:"center",gap:"8px",marginBottom:"4px"}});
-  badgeRow.appendChild(el("span",{style:{fontSize:"16px"}},"📖"));
-  badgeRow.appendChild(el("span",{style:{fontSize:"12px",fontWeight:"700",color:C.purple,letterSpacing:".3px"}},"AI REVISION NOTES"));
-  hdrLeft.appendChild(badgeRow);
-  hdrLeft.appendChild(el("h2",{style:{fontSize:"20px",fontWeight:"800",color:C.text,letterSpacing:"-.3px"}},skill.name));
-  const hdrRight=el("div",{style:{display:"flex",alignItems:"center",gap:"10px"}});
-  const cntBadge=el("span",{style:{fontSize:"12px",fontWeight:"700",color:C.brand,background:C.brandLight,padding:"5px 12px",borderRadius:"99px",display:"none"}});
-  const closeBtn=el("button",{style:{width:"32px",height:"32px",borderRadius:"10px",background:C.bg,border:`1px solid ${C.border}`,cursor:"pointer",fontSize:"16px",display:"flex",alignItems:"center",justifyContent:"center",color:C.text3},onClick:onClose},"×");
-  hdrRight.appendChild(cntBadge);hdrRight.appendChild(closeBtn);
-  hdrTop.appendChild(hdrLeft);hdrTop.appendChild(hdrRight);sheetHdr.appendChild(hdrTop);
-  const tabsRow=el("div",{style:{display:"flex",gap:"6px",overflowX:"auto",paddingBottom:"4px"}});
-  sheetHdr.appendChild(tabsRow);sheet.appendChild(sheetHdr);
-
-  // Body
-  const body=el("div",{className:"sheet-body"});
-  sheet.appendChild(body);
-
-  // Footer
-  const footer=el("div",{style:{padding:"14px 22px 28px",borderTop:`1px solid ${C.border}`}});
-  sheet.appendChild(footer);
-
-  overlay.appendChild(sheet);
-
-  function renderTabs(){
-    tabsRow.innerHTML="";
-    notes.forEach((n,i)=>{
-      const isActive=active===i,isRead=read.has(i);
-      const t=el("button",{style:{flexShrink:"0",padding:"7px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"600",cursor:"pointer",border:"none",transition:"all .15s",background:isActive?C.purple:isRead?C.strongBg:C.bg,color:isActive?"#fff":isRead?C.strong:C.text3,boxShadow:isActive?"0 2px 8px rgba(124,58,237,.3)":"none"},onClick:()=>{active=i;read.add(i);renderContent();renderTabs();renderFooter();}},`${isRead&&!isActive?"✓ ":""}${n.topic}`);
-      tabsRow.appendChild(t);
-    });
-  }
-
-  function renderContent(){
-    body.innerHTML="";
-    if(sheetState==="loading"){body.appendChild(makeSpinner(`AI is generating study notes for ${skill.name}…`));return;}
-    if(sheetState==="error"){
-      const errWrap=el("div",{style:{textAlign:"center",padding:"40px 0"}});
-      errWrap.appendChild(el("p",{style:{fontSize:"16px",marginBottom:"6px"}},"😕"));
-      errWrap.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,marginBottom:"22px",lineHeight:"1.6"}},"Couldn't generate notes. Check your connection and try again."));
-      const retry=makeBtn("Try Again","btn-ghost",()=>loadNotes(),{maxWidth:"180px",margin:"0 auto"});
-      errWrap.appendChild(retry);body.appendChild(errWrap);return;
-    }
-    if(!notes.length)return;
-    const n=notes[active];
-    const wrap=el("div",{style:{animation:"popIn .3s ease"}});
-    // Topic heading
-    const topicHdr=el("div",{style:{marginBottom:"20px"}});
-    const topicRow=el("div",{style:{display:"flex",alignItems:"center",gap:"10px",marginBottom:"8px"}});
-    const numBadge=el("div",{style:{width:"28px",height:"28px",borderRadius:"9px",background:C.purpleBg,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"13px",fontWeight:"800",color:C.purple}},`${active+1}`);
-    topicRow.appendChild(numBadge);
-    topicRow.appendChild(el("h3",{style:{fontSize:"21px",fontWeight:"800",color:C.text,letterSpacing:"-.4px"}},n.topic));
-    topicHdr.appendChild(topicRow);
-    topicHdr.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,lineHeight:"1.8"}},n.summary));
-    wrap.appendChild(topicHdr);
-    // Key points
-    const kp=el("div",{style:{background:C.brandLight,borderRadius:"16px",padding:"18px 20px",border:`1px solid ${C.midBd}`,marginBottom:"16px"}});
-    kp.appendChild(el("p",{style:{fontSize:"11px",fontWeight:"700",color:C.brand,letterSpacing:"1px",marginBottom:"14px"}},"KEY POINTS"));
-    const kpList=el("div",{style:{display:"flex",flexDirection:"column",gap:"12px"}});
-    n.keyPoints.forEach((pt,j)=>{
-      const row=el("div",{style:{display:"flex",gap:"12px",alignItems:"flex-start"}});
-      const num=el("span",{style:{minWidth:"24px",height:"24px",borderRadius:"8px",background:C.brand,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"11px",fontWeight:"800",color:"#fff",marginTop:"1px",flexShrink:"0"}},`${j+1}`);
-      row.appendChild(num);row.appendChild(el("p",{style:{fontSize:"13px",color:C.text,lineHeight:"1.65",fontWeight:"500"}},pt));
-      kpList.appendChild(row);
-    });
-    kp.appendChild(kpList);wrap.appendChild(kp);
-    // Tip
-    const tip=el("div",{style:{background:C.amberBg,borderRadius:"14px",padding:"15px 18px",border:`1px solid ${C.amberBd}`,marginBottom:"24px",display:"flex",gap:"12px",alignItems:"flex-start"}});
-    tip.appendChild(el("span",{style:{fontSize:"22px",flexShrink:"0"}},"💡"));
-    const tipInner=el("div");
-    tipInner.appendChild(el("p",{style:{fontSize:"11px",fontWeight:"700",color:C.amber,letterSpacing:".8px",marginBottom:"5px"}},"MEMORY TIP"));
-    tipInner.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,lineHeight:"1.7",fontStyle:"italic"}},n.tip));
-    tip.appendChild(tipInner);wrap.appendChild(tip);
-    // Prev/Next
-    const navRow=el("div",{style:{display:"flex",gap:"10px"}});
-    if(active>0){const p=makeBtn("← Prev","btn-secondary btn-small",()=>{active--;read.add(active);renderContent();renderTabs();renderFooter();},{flex:"1"});navRow.appendChild(p);}
-    if(active<notes.length-1){const nx=makeBtn("Next →","btn-ghost btn-small",()=>{active++;read.add(active);renderContent();renderTabs();renderFooter();},{flex:"1"});navRow.appendChild(nx);}
-    wrap.appendChild(navRow);
-    // Dots
-    const dots=el("div",{className:"progress-dots"});
-    notes.forEach((_,i)=>{
-      const d=el("div",{className:"dot",style:{width:active===i?"20px":"6px",background:active===i?C.purple:read.has(i)?C.strong:C.border},onClick:()=>{active=i;read.add(i);renderContent();renderTabs();renderFooter();}});
-      dots.appendChild(d);
-    });
-    wrap.appendChild(dots);body.appendChild(wrap);
-  }
-
-  function renderFooter(){
-    footer.innerHTML="";
-    const allRead=notes.length>0&&read.size>=notes.length;
-    if(allRead){
-      footer.appendChild(makeBtn("✓ Done Revising — Boost Strength +15%","btn-success",onDone));
-    } else {
-      const prog=el("div",{style:{height:"4px",background:C.border,borderRadius:"99px",marginBottom:"12px",overflow:"hidden"}});
-      const fill=el("div",{style:{height:"100%",width:`${notes.length?(read.size/notes.length)*100:0}%`,background:C.purple,borderRadius:"99px",transition:"width .4s ease"}});
-      prog.appendChild(fill);footer.appendChild(prog);
-      const remaining=notes.length-read.size;
-      const b=makeBtn(`${remaining} topic${remaining!==1?"s":""} left to read`,"btn-secondary");
-      b.disabled=true;footer.appendChild(b);
-    }
-  }
-
-  async function loadNotes(){
-    sheetState="loading";renderContent();renderFooter();
-    try{
-      const topicsStr=skill.selectedTopics.slice(0,8).join(", ");
-      const r=await callAI(`Create concise, student-friendly study notes for the skill "${skill.name}". Cover these specific topics: ${topicsStr}. For EACH topic, return: - topic: exact topic name (string) - summary: clear 2-sentence explanation in simple language (string) - keyPoints: exactly 3 bullet points, each max 15 words (array of strings) - tip: one memorable trick or analogy to remember this topic (string, max 25 words). Return JSON: { "notes": [{"topic":"...","summary":"...","keyPoints":["...","...","..."],"tip":"..."},...] }. Include ALL ${Math.min(skill.selectedTopics.length,8)} topics listed above.`);
-      if(!r.notes?.length)throw new Error();
-      notes=r.notes;read=new Set([0]);active=0;sheetState="ready";
-      cntBadge.style.display="inline";cntBadge.textContent=`${read.size}/${notes.length}`;
-      renderTabs();renderContent();renderFooter();
-    }catch{sheetState="error";renderContent();}
-  }
-
-  renderContent();renderFooter();loadNotes();
-  return overlay;
-
 
 // ── Skill Detail ───────────────────────────────────────────────────────────────
 function renderSkillDetail(autoOpen=false){
@@ -648,14 +774,10 @@ function renderSkillDetail(autoOpen=false){
   if(!sk){go("dashboard");return;}
   const s=calcStrength(sk);
   const screen=el("div",{className:"screen"});
-
-  // Header
   const hdr=el("div",{style:{display:"flex",alignItems:"center",gap:"14px",marginBottom:"26px"}});
   hdr.appendChild(makeBackBtn(()=>go("dashboard")));
   hdr.appendChild(el("h1",{style:{fontSize:"22px",fontWeight:"800",color:C.text,letterSpacing:"-.4px",flex:"1"}},sk.name));
   hdr.appendChild(makePill(s));screen.appendChild(hdr);
-
-  // Strength card
   const strengthCard=el("div",{style:{background:sBg(s),borderRadius:"20px",padding:"24px",border:`1.5px solid ${sBd(s)}`,marginBottom:"14px"}});
   const sRow=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}});
   const sLeft=el("div");
@@ -664,256 +786,23 @@ function renderSkillDetail(autoOpen=false){
   sLeft.appendChild(el("p",{style:{fontSize:"12px",color:C.text2,marginTop:"8px"}},`Conf: ${sk.confidence}/10 · ${sk.difficulty}`));
   sRow.appendChild(sLeft);sRow.appendChild(makeStrengthRing(s,86));
   strengthCard.appendChild(sRow);
-  const barWrap=el("div",{style:{marginTop:"18px"}});barWrap.appendChild(makeBar(s));
-  strengthCard.appendChild(barWrap);screen.appendChild(strengthCard);
+  const bw=el("div",{style:{marginTop:"18px"}});bw.appendChild(makeBar(s));
+  strengthCard.appendChild(bw);screen.appendChild(strengthCard);
 
-  // Memory Decay Graph
+  // Decay Graph
   screen.appendChild(makeDecayGraph(sk));
 
   // Topics
   const tCard=makeCard({marginBottom:"22px"});const tInner=el("div",{style:{padding:"20px 22px"}});
   tInner.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.text,marginBottom:"14px"}},`Studied Topics (${sk.selectedTopics.length})`));
   const chips=el("div",{style:{display:"flex",flexWrap:"wrap",gap:"8px"}});
-  sk.selectedTopics.forEach(t=>{
-    chips.appendChild(el("span",{style:{padding:"6px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"500",background:C.brandLight,color:C.brand}},t));
-  });
+  sk.selectedTopics.forEach(t=>{chips.appendChild(el("span",{style:{padding:"6px 14px",borderRadius:"99px",fontSize:"12px",fontWeight:"500",background:C.brandLight,color:C.brand}},t));});
   tInner.appendChild(chips);tCard.appendChild(tInner);screen.appendChild(tCard);
-
   const btnCol=el("div",{style:{display:"flex",flexDirection:"column",gap:"11px"}});
-  btnCol.appendChild(makeBtn("📖 Revise with AI Notes","btn-purple",()=>{
-    const sheet=makeRevisionSheet(sk,()=>sheet.remove(),()=>{
-      revise(sk);sheet.remove();go("dashboard");
-    });
-    root.appendChild(sheet);
-  }));
+  btnCol.appendChild(makeBtn("📖 Revise with AI Notes","btn-purple",()=>{const sheet=makeRevisionSheet(sk,()=>sheet.remove(),()=>{revise(sk);sheet.remove();go("dashboard");});root.appendChild(sheet);}));
   btnCol.appendChild(makeBtn("🤖 Take AI Test","btn-primary",()=>{STATE.currentSkill=sk;go("test");}));
   screen.appendChild(btnCol);root.appendChild(screen);root.appendChild(makeBottomNav());
-
-  if(autoOpen){
-    const sheet=makeRevisionSheet(sk,()=>sheet.remove(),()=>{
-      revise(sk);sheet.remove();go("dashboard");
-    });
-    root.appendChild(sheet);
-  }
-}
-
-// ── Decay Graph ────────────────────────────────────────────────────────────────
-function makeDecayGraph(sk){
-  const W=390,H=210,PL=44,PR=16,PT=14,PB=36;
-  const gW=W-PL-PR,gH=H-PT-PB;
-  const now=Date.now();
-
-  // Build past anchor points from history
-  const history=sk.history||[];
-  const dm=sk.difficulty==="Hard"?0.65:sk.difficulty==="Medium"?1.0:1.5;
-
-  // Decay from a given point forward (hours)
-  function decayVal(baseStr,conf,hoursElapsed){
-    const hl=24*dm*(conf/10)*2.2;
-    return Math.max(2,baseStr*Math.pow(0.5,hoursElapsed/hl));
-  }
-
-  // Time window: 48h before now → 96h after now
-  const windowStartMs=now - 48*3600000;
-  const windowEndMs  =now + 96*3600000;
-  const totalMs=windowEndMs-windowStartMs;
-
-  function toPx(ms){ return PL+(ms-windowStartMs)/totalMs*gW; }
-  function vToPx(v){ return PT+gH-(v/100)*gH; }
-
-  // Generate smooth curve: past decay from last session, future from now
-  const STEPS=200;
-  const pastPts=[],futurePts=[];
-
-  // Past: use last history entry as the anchor for decay into the past window
-  const lastEntry=history.length>0?history[history.length-1]:{date:now,strength:sk.baseStrength};
-  const anchorMs=lastEntry.date;
-  const anchorStr=lastEntry.strength;
-  const anchorConf=sk.confidence;
-
-  for(let i=0;i<=STEPS;i++){
-    const ms=windowStartMs+(i/STEPS)*totalMs;
-    const hoursFromAnchor=(ms-anchorMs)/3600000;
-    let v;
-    if(hoursFromAnchor<=0){
-      // Before anchor: reverse-decay (show what it would have been)
-      v=Math.min(100,anchorStr/Math.pow(0.5,hoursFromAnchor/(24*dm*(anchorConf/10)*2.2)));
-    } else {
-      v=decayVal(anchorStr,anchorConf,hoursFromAnchor);
-    }
-    v=Math.min(100,Math.max(2,v));
-    const px=toPx(ms),py=vToPx(v);
-    if(ms<=now) pastPts.push([px,py]);
-    else futurePts.push([px,py]);
-  }
-  // Bridge the gap at "now"
-  if(pastPts.length&&futurePts.length){
-    futurePts.unshift(pastPts[pastPts.length-1]);
-  }
-
-  function pts2path(pts){
-    if(!pts.length)return"";
-    let d=`M${pts[0][0]},${pts[0][1]}`;
-    for(let i=1;i<pts.length;i++){
-      const[x,y]=pts[i],[px,py]=pts[i-1];
-      const cx=(x+px)/2;
-      d+=` C${cx},${py} ${cx},${y} ${x},${y}`;
-    }
-    return d;
-  }
-
-  const svgNS="http://www.w3.org/2000/svg";
-  function svgEl(tag,attrs={}){
-    const e=document.createElementNS(svgNS,tag);
-    for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);
-    return e;
-  }
-
-  const svg=svgEl("svg",{width:"100%",height:H,viewBox:`0 0 ${W} ${H}`,style:"overflow:visible"});
-
-  // ── Grid lines & Y labels ──
-  [0,25,50,75,100].forEach(pct=>{
-    const y=vToPx(pct);
-    const line=svgEl("line",{x1:PL,y1:y,x2:W-PR,y2:y,stroke:"#E8ECF6","stroke-width":"1",
-      "stroke-dasharray":pct===0||pct===100?"none":"4 4"});
-    svg.appendChild(line);
-    const lbl=svgEl("text",{x:PL-6,y:y+4,"text-anchor":"end","font-size":"9","fill":C.text3,"font-family":"'DM Mono',monospace"});
-    lbl.textContent=`${pct}%`;svg.appendChild(lbl);
-  });
-
-  // ── "Now" vertical line ──
-  const nowX=toPx(now);
-  const nowLine=svgEl("line",{x1:nowX,y1:PT,x2:nowX,y2:PT+gH,stroke:C.brand,"stroke-width":"1.5","stroke-dasharray":"5 4",opacity:"0.7"});
-  svg.appendChild(nowLine);
-  const nowLbl=svgEl("text",{x:nowX,"y":PT-3,"text-anchor":"middle","font-size":"9","fill":C.brand,"font-weight":"700","font-family":"'Plus Jakarta Sans',sans-serif"});
-  nowLbl.textContent="NOW";svg.appendChild(nowLbl);
-
-  // ── Threshold lines ──
-  [{v:70,label:"Strong",col:C.strong},{v:40,label:"Fading",col:C.amber}].forEach(({v,label,col})=>{
-    const y=vToPx(v);
-    svg.appendChild(svgEl("line",{x1:PL,y1:y,x2:W-PR,y2:y,stroke:col,"stroke-width":"1","stroke-dasharray":"3 5",opacity:"0.5"}));
-    const t=svgEl("text",{x:W-PR+2,y:y+4,"font-size":"8","fill":col,"font-weight":"700","font-family":"'Plus Jakarta Sans',sans-serif"});
-    t.textContent=label;svg.appendChild(t);
-  });
-
-  // ── Past area fill ──
-  if(pastPts.length>1){
-    const aPath=pts2path(pastPts)+` L${pastPts[pastPts.length-1][0]},${PT+gH} L${pastPts[0][0]},${PT+gH} Z`;
-    const pastArea=svgEl("path",{d:aPath,fill:C.brand,opacity:"0.08"});
-    svg.appendChild(pastArea);
-  }
-
-  // ── Future area fill ──
-  if(futurePts.length>1){
-    const fp=pts2path(futurePts)+` L${futurePts[futurePts.length-1][0]},${PT+gH} L${futurePts[0][0]},${PT+gH} Z`;
-    const futureArea=svgEl("path",{d:fp,fill:C.amber,opacity:"0.07"});
-    svg.appendChild(futureArea);
-  }
-
-  // Gradient defs
-  const defs=svgEl("defs");
-  const grad=svgEl("linearGradient",{id:"decayGradPast",x1:"0%",y1:"0%",x2:"100%",y2:"0%"});
-  const s1=svgEl("stop",{offset:"0%","stop-color":C.strong,"stop-opacity":"0.9"});
-  const s2=svgEl("stop",{offset:"100%","stop-color":C.brand,"stop-opacity":"1"});
-  grad.appendChild(s1);grad.appendChild(s2);defs.appendChild(grad);
-  svg.insertBefore(defs,svg.firstChild);
-
-  // ── Past curve ──
-  if(pastPts.length>1){
-    svg.appendChild(svgEl("path",{d:pts2path(pastPts),fill:"none",stroke:"url(#decayGradPast)","stroke-width":"2.5","stroke-linecap":"round"}));
-  }
-
-  // ── Future curve (dashed) ──
-  if(futurePts.length>1){
-    svg.appendChild(svgEl("path",{d:pts2path(futurePts),fill:"none",stroke:C.amber,"stroke-width":"2","stroke-dasharray":"6 4","stroke-linecap":"round",opacity:"0.85"}));
-  }
-
-  // ── History dots ──
-  history.forEach(h=>{
-    const hx=toPx(h.date),hy=vToPx(h.strength);
-    if(hx<PL||hx>W-PR)return;
-    svg.appendChild(svgEl("circle",{cx:hx,cy:hy,r:"5",fill:"#fff",stroke:C.brand,"stroke-width":"2.5"}));
-  });
-
-  // ── "Now" dot ──
-  const curS=calcStrength(sk);
-  svg.appendChild(svgEl("circle",{cx:nowX,cy:vToPx(curS),r:"6",fill:C.brand,stroke:"#fff","stroke-width":"2.5"}));
-
-  // ── Tooltip on hover ──
-  const tooltip=svgEl("g",{opacity:"0",style:"pointer-events:none"});
-  const ttRect=svgEl("rect",{rx:"6",ry:"6",fill:C.text,opacity:"0.92"});
-  const ttTxt=svgEl("text",{"font-size":"10","fill":"#fff","font-family":"'Plus Jakarta Sans',sans-serif","font-weight":"600","text-anchor":"middle"});
-  const ttLine=svgEl("line",{stroke:C.text3,"stroke-width":"1","stroke-dasharray":"3 3"});
-  tooltip.appendChild(ttLine);tooltip.appendChild(ttRect);tooltip.appendChild(ttTxt);svg.appendChild(tooltip);
-
-  const hitArea=svgEl("rect",{x:PL,y:PT,width:gW,height:gH,fill:"transparent",style:"cursor:crosshair"});
-  hitArea.addEventListener("mousemove",e=>{
-    const rect=svg.getBoundingClientRect();
-    const mx=e.clientX-rect.left;
-    const ratio=(mx-PL*rect.width/W)/((gW)*rect.width/W);
-    if(ratio<0||ratio>1){tooltip.setAttribute("opacity","0");return;}
-    const ms=windowStartMs+ratio*totalMs;
-    const hoursFromAnchor=(ms-anchorMs)/3600000;
-    let v=hoursFromAnchor<=0
-      ?Math.min(100,anchorStr/Math.pow(0.5,hoursFromAnchor/(24*dm*(anchorConf/10)*2.2)))
-      :decayVal(anchorStr,anchorConf,hoursFromAnchor);
-    v=Math.min(100,Math.max(2,Math.round(v)));
-    const px=PL+ratio*gW,py=vToPx(v);
-    const label=hoursFromAnchor>0?`+${Math.round(hoursFromAnchor)}h`:`${Math.round(hoursFromAnchor)}h`;
-    const txt=`${v}%  (${label})`;
-    ttTxt.textContent=txt;
-    const tw=txt.length*6+16;
-    let tx=px-tw/2;tx=Math.max(PL,Math.min(W-PR-tw,tx));
-    ttRect.setAttribute("x",tx);ttRect.setAttribute("y",py-28);ttRect.setAttribute("width",tw);ttRect.setAttribute("height",18);
-    ttTxt.setAttribute("x",tx+tw/2);ttTxt.setAttribute("y",py-15);
-    ttLine.setAttribute("x1",px);ttLine.setAttribute("y1",py);ttLine.setAttribute("x2",px);ttLine.setAttribute("y2",PT+gH);
-    tooltip.setAttribute("opacity","1");
-  });
-  hitArea.addEventListener("mouseleave",()=>tooltip.setAttribute("opacity","0"));
-  svg.appendChild(hitArea);
-
-  // ── X-axis time labels ──
-  [-48,-24,0,24,48,72,96].forEach(hOff=>{
-    const ms=now+hOff*3600000;
-    const px=toPx(ms);
-    if(px<PL||px>W-PR)return;
-    const lbl=svgEl("text",{x:px,y:H-4,"text-anchor":"middle","font-size":"9","fill":C.text3,"font-family":"'DM Mono',monospace"});
-    lbl.textContent=hOff===0?"now":hOff>0?`+${hOff}h`:`${hOff}h`;
-    svg.appendChild(lbl);
-  });
-// ── "Critical" zone (below 40 in future) ──
-  // find where future curve drops below 40
-  let critX=null;
-  for(let i=1;i<futurePts.length;i++){
-    if(futurePts[i][1]>=vToPx(40)&&futurePts[i-1][1]<vToPx(40)){
-      critX=futurePts[i][0];break;
-    }
-  }
-  if(critX&&critX>nowX&&critX<W-PR){
-    const cl=svgEl("line",{x1:critX,y1:PT,x2:critX,y2:PT+gH,stroke:C.weak,"stroke-width":"1","stroke-dasharray":"4 4",opacity:"0.6"});
-    svg.appendChild(cl);
-    const ct=svgEl("text",{x:critX+3,y:PT+12,"font-size":"8","fill":C.weak,"font-weight":"700","font-family":"'Plus Jakarta Sans',sans-serif"});
-    ct.textContent="⚠ Review";svg.appendChild(ct);
-  }
-
-  // Wrap in card
-  const card=makeCard({marginBottom:"14px"});
-  const inner=el("div",{style:{padding:"20px 22px 16px"}});
-  const titleRow=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"14px"}});
-  titleRow.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.text}},"Memory Decay Curve"));
-  const legend=el("div",{style:{display:"flex",gap:"12px"}});
-  [{col:C.brand,lbl:"Past"},{col:C.amber,lbl:"Predicted",dash:true}].forEach(({col,lbl,dash})=>{
-    const row=el("div",{style:{display:"flex",alignItems:"center",gap:"5px"}});
-    const line=el("div",{style:{width:"18px",height:"2.5px",background:col,borderRadius:"99px",opacity:dash?"0.8":"1",
-      backgroundImage:dash?`repeating-linear-gradient(90deg,${col} 0,${col} 4px,transparent 4px,transparent 8px)`:undefined,backgroundSize:dash?"8px 100%":undefined}});
-    row.appendChild(line);row.appendChild(el("span",{style:{fontSize:"10px",fontWeight:"600",color:C.text3}},lbl));
-    legend.appendChild(row);
-  });
-  titleRow.appendChild(legend);
-  inner.appendChild(titleRow);
-  inner.appendChild(svg);
-  card.appendChild(inner);
-  return card;
+  if(autoOpen){const sheet=makeRevisionSheet(sk,()=>sheet.remove(),()=>{revise(sk);sheet.remove();go("dashboard");});root.appendChild(sheet);}
 }
 
 function revise(sk){
@@ -923,29 +812,29 @@ function revise(sk){
   STATE.skills[idx]={...STATE.skills[idx],lastPracticed:Date.now(),baseStrength:ns,history:[...(STATE.skills[idx].history||[]),{date:Date.now(),strength:ns}]};
 }
 
-
+  
 // ── Test Screen ────────────────────────────────────────────────────────────────
 function renderTestScreen(){
   const root=document.getElementById("root");root.innerHTML="";
   const sk=STATE.skills.find(s=>s.id===STATE.currentSkill?.id)||STATE.currentSkill;
   if(!sk){go("dashboard");return;}
   let qs=[],cur=0,sel=null,answered=false,answers=[];
-
   const screen=el("div",{className:"screen"});
 
   function renderHeader(){
-    screen.innerHTML="";
+    // remove old header elements only
+    while(screen.firstChild)screen.removeChild(screen.firstChild);
     const hdr=el("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:"22px"}});
     hdr.appendChild(makeBackBtn(()=>go("dashboard")));
     const mid=el("div",{style:{textAlign:"center"}});
     mid.appendChild(el("p",{style:{fontSize:"11px",color:C.text3,fontWeight:"600"}},sk.name));
     mid.appendChild(el("p",{style:{fontSize:"14px",fontWeight:"700",color:C.text}},`Q ${cur+1} / ${qs.length}`));
-    const score=el("div",{style:{width:"40px",height:"40px",borderRadius:"12px",background:C.brandLight,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"13px",fontWeight:"800",color:C.brand}},`${answers.filter(a=>a.isCorrect).length}✓`);
-    hdr.appendChild(mid);hdr.appendChild(score);screen.appendChild(hdr);
-    // Progress bar
+    hdr.appendChild(mid);
+    hdr.appendChild(el("div",{style:{width:"40px",height:"40px",borderRadius:"12px",background:C.brandLight,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"13px",fontWeight:"800",color:C.brand}},`${answers.filter(a=>a.isCorrect).length}✓`));
+    screen.appendChild(hdr);
     const prog=el("div",{style:{height:"5px",background:C.border,borderRadius:"99px",marginBottom:"28px",overflow:"hidden"}});
-    const pf=el("div",{style:{height:"100%",width:`${(cur/qs.length)*100}%`,background:`linear-gradient(90deg,${C.brand},#60A5FA)`,borderRadius:"99px",transition:"width .5s ease"}});
-    prog.appendChild(pf);screen.appendChild(prog);
+    prog.appendChild(el("div",{style:{height:"100%",width:`${(cur/qs.length)*100}%`,background:`linear-gradient(90deg,${C.brand},#60A5FA)`,borderRadius:"99px",transition:"width .5s ease"}}));
+    screen.appendChild(prog);
   }
 
   function renderQuestion(){
@@ -966,15 +855,11 @@ function renderTestScreen(){
     });
     screen.appendChild(optList);
     if(answered){
-      const next=makeBtn(cur+1>=qs.length?"See Results →":"Next →","btn-primary",()=>{
-        const correct=sel===q.ans;
-        answers.push({q:q.q,isCorrect:correct,sel,ans:q.ans});
-        if(cur+1>=qs.length){
-          STATE.testResult={sk,score:answers.filter(a=>a.isCorrect).length,total:qs.length,answers};
-          go("result");
-        } else {cur++;sel=null;answered=false;renderHeader();renderQuestion();}
-      },{animation:"popIn .3s ease"});
-      screen.appendChild(next);
+      screen.appendChild(makeBtn(cur+1>=qs.length?"See Results →":"Next →","btn-primary",()=>{
+        answers.push({q:q.q,isCorrect:sel===q.ans,sel,ans:q.ans});
+        if(cur+1>=qs.length){STATE.testResult={sk,score:answers.filter(a=>a.isCorrect).length,total:qs.length,answers};go("result");}
+        else{cur++;sel=null;answered=false;renderHeader();renderQuestion();}
+      },{animation:"popIn .3s ease"}));
     }
   }
 
@@ -983,70 +868,60 @@ function renderTestScreen(){
     const hdr=el("div",{style:{display:"flex",alignItems:"center",gap:"14px",marginBottom:"40px"}});
     hdr.appendChild(makeBackBtn(()=>go("dashboard")));
     hdr.appendChild(el("h1",{style:{fontSize:"22px",fontWeight:"800",color:C.text}},"AI Test"));
-    screen.appendChild(hdr);screen.appendChild(makeSpinner(`Crafting questions for ${sk.name}…`));
+    screen.appendChild(hdr);
+    screen.appendChild(makeSpinner(`Preparing questions for ${sk.name}…`));
+
+    // Use hardcoded questions for Pointers
+    if(sk.isPreset||sk.name==="Pointers"){
+      qs=shuffle(POINTERS_QUESTIONS).slice(0,5);
+      renderHeader();renderQuestion();return;
+    }
     try{
       const topics=sk.selectedTopics.slice(0,7).join(", ");
-      const r=await callAI(`Generate exactly 4 MCQ questions for the skill "${sk.name}". Only cover these topics: ${topics}. JSON: {"questions":[{"q":"...","opts":["A","B","C","D"],"ans":0},...]} Where "ans" is 0-indexed correct answer.`);
+      const r=await callAI(`Generate exactly 5 MCQ questions for the skill "${sk.name}". Only cover these topics: ${topics}. JSON: {"questions":[{"q":"...","opts":["A","B","C","D"],"ans":0},...]} Where "ans" is 0-indexed correct answer.`);
       if(!r.questions?.length)throw new Error();
       qs=r.questions;renderHeader();renderQuestion();
-    }catch{
+    }catch(e){
       screen.innerHTML="";
       const card=makeCard();const inner=el("div",{style:{padding:"40px 24px",textAlign:"center"}});
       inner.appendChild(el("p",{style:{fontSize:"40px",marginBottom:"16px"}},"⚠️"));
-      inner.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,marginBottom:"22px"}},"Couldn't generate questions. Please try again."));
-      inner.appendChild(makeBtn("Try Again","btn-primary",()=>{screen.innerHTML="";load();}));
-      inner.appendChild(makeBtn("Back","btn-secondary",()=>go("dashboard"),{marginTop:"10px"}));
+      inner.appendChild(el("p",{style:{fontSize:"14px",color:C.text2,marginBottom:"22px",lineHeight:"1.6"}},e.message==="no_api"?"API not configured. Add your Cloudflare Worker URL.":"API credits may be exhausted. Add more credits to generate questions."));
+      inner.appendChild(makeBtn("Back","btn-secondary",()=>go("dashboard")));
       card.appendChild(inner);screen.appendChild(card);
     }
   }
+  root.appendChild(screen);root.appendChild(makeBottomNav());load();
+        }
 
-  root.appendChild(screen);root.appendChild(makeBottomNav());
-  load();
-}
-// ── Result Screen ──────────────────────────────────────────────────────────────
+  // ── Result Screen ──────────────────────────────────────────────────────────────
 function renderResultScreen(){
   const root=document.getElementById("root");root.innerHTML="";
   const result=STATE.testResult;
   if(!result){go("dashboard");return;}
-  const {sk,score,total,answers}=result;
+  const{sk,score,total,answers}=result;
   const pct=Math.round((score/total)*100);
   const prev=calcStrength(sk);
   const boost=pct>=80?25:pct>=60?15:pct>=40?5:-8;
   const nextStr=Math.min(100,Math.max(4,prev+boost));
   const perf=pct>=80?"Strong":pct>=60?"Moderate":"Needs Work";
-
-  // Update skill
   const idx=STATE.skills.findIndex(s=>s.id===sk.id);
-  if(idx!==-1){
-    STATE.skills[idx]={...STATE.skills[idx],lastPracticed:Date.now(),baseStrength:nextStr,history:[...(STATE.skills[idx].history||[]),{date:Date.now(),strength:nextStr}]};
-  }
-
+  if(idx!==-1){STATE.skills[idx]={...STATE.skills[idx],lastPracticed:Date.now(),baseStrength:nextStr,history:[...(STATE.skills[idx].history||[]),{date:Date.now(),strength:nextStr}]};}
   const screen=el("div",{className:"screen"});
-
-  // Score card
   const scoreCard=el("div",{style:{background:sBg(pct),borderRadius:"20px",padding:"36px 24px",textAlign:"center",border:`1.5px solid ${sBd(pct)}`,marginBottom:"14px"}});
   scoreCard.appendChild(el("div",{style:{fontSize:"52px",marginBottom:"14px"}},pct>=80?"🎉":pct>=60?"💪":"📚"));
   scoreCard.appendChild(el("div",{style:{fontSize:"56px",fontWeight:"800",color:sColor(pct),letterSpacing:"-2px",lineHeight:"1"}},`${score}/${total}`));
   scoreCard.appendChild(el("p",{style:{fontSize:"15px",fontWeight:"700",color:C.text,marginTop:"8px"}},sk.name));
-  const perfBadge=el("div",{style:{display:"inline-block",marginTop:"12px",padding:"7px 20px",borderRadius:"99px",background:sColor(pct),color:"#fff",fontSize:"13px",fontWeight:"700"}},perf);
-  scoreCard.appendChild(perfBadge);screen.appendChild(scoreCard);
-
-  // Memory update card
+  scoreCard.appendChild(el("div",{style:{display:"inline-block",marginTop:"12px",padding:"7px 20px",borderRadius:"99px",background:sColor(pct),color:"#fff",fontSize:"13px",fontWeight:"700"}},perf));
+  screen.appendChild(scoreCard);
   const memCard=makeCard({marginBottom:"14px"});const memInner=el("div",{style:{padding:"20px 22px"}});
   memInner.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.text,marginBottom:"16px"}},"Memory Strength Update"));
   const memRow=el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"12px"}});
-  const bf=el("div",{style:{textAlign:"center"}});
-  bf.appendChild(el("div",{style:{fontSize:"24px",fontWeight:"800",color:sColor(prev)}},`${prev}%`));
-  bf.appendChild(el("div",{style:{fontSize:"11px",color:C.text3}},"Before"));
-  const arrow=el("div",{style:{fontSize:"22px",fontWeight:"800",color:boost>=0?C.strong:C.weak}},`${boost>=0?"+":""}${boost}% →`);
-  const af=el("div",{style:{textAlign:"center"}});
-  af.appendChild(el("div",{style:{fontSize:"24px",fontWeight:"800",color:sColor(nextStr)}},`${nextStr}%`));
-  af.appendChild(el("div",{style:{fontSize:"11px",color:C.text3}},"After"));
-  memRow.appendChild(bf);memRow.appendChild(arrow);memRow.appendChild(af);
-  memInner.appendChild(memRow);memInner.appendChild(makeBar(nextStr));
+  const bf=el("div",{style:{textAlign:"center"}});bf.appendChild(el("div",{style:{fontSize:"24px",fontWeight:"800",color:sColor(prev)}},`${prev}%`));bf.appendChild(el("div",{style:{fontSize:"11px",color:C.text3}},"Before"));
+  memRow.appendChild(bf);
+  memRow.appendChild(el("div",{style:{fontSize:"22px",fontWeight:"800",color:boost>=0?C.strong:C.weak}},`${boost>=0?"+":""}${boost}% →`));
+  const af=el("div",{style:{textAlign:"center"}});af.appendChild(el("div",{style:{fontSize:"24px",fontWeight:"800",color:sColor(nextStr)}},`${nextStr}%`));af.appendChild(el("div",{style:{fontSize:"11px",color:C.text3}},"After"));
+  memRow.appendChild(af);memInner.appendChild(memRow);memInner.appendChild(makeBar(nextStr));
   memCard.appendChild(memInner);screen.appendChild(memCard);
-
-  // Review card
   const revCard=makeCard({marginBottom:"22px"});const revInner=el("div",{style:{padding:"20px 22px"}});
   revInner.appendChild(el("p",{style:{fontSize:"13px",fontWeight:"700",color:C.text,marginBottom:"14px"}},"Question Review"));
   const revList=el("div",{style:{display:"flex",flexDirection:"column",gap:"9px"}});
@@ -1057,62 +932,47 @@ function renderResultScreen(){
     revList.appendChild(row);
   });
   revInner.appendChild(revList);revCard.appendChild(revInner);screen.appendChild(revCard);
-
   const btnCol=el("div",{style:{display:"flex",flexDirection:"column",gap:"11px"}});
-  if(pct<70){
-    btnCol.appendChild(makeBtn("📖 Review AI Notes for Weak Topics","btn-purple",()=>{
-      const sheet=makeRevisionSheet(sk,()=>sheet.remove(),()=>{sheet.remove();go("dashboard");});
-      root.appendChild(sheet);
-    }));
-  }
+  if(pct<70){btnCol.appendChild(makeBtn("📖 Review AI Notes for Weak Topics","btn-purple",()=>{const sheet=makeRevisionSheet(sk,()=>sheet.remove(),()=>{sheet.remove();go("dashboard");});root.appendChild(sheet);}));}
   btnCol.appendChild(makeBtn("Back to Dashboard","btn-primary",()=>go("dashboard")));
   if(pct<70)btnCol.appendChild(makeBtn("Retry Test","btn-secondary",()=>go("test")));
   screen.appendChild(btnCol);root.appendChild(screen);root.appendChild(makeBottomNav());
 }
 
-// ── Profile Screen ─────────────────────────────────────────────────────────────
+// ── Profile ────────────────────────────────────────────────────────────────────
 function renderProfile(){
   const root=document.getElementById("root");root.innerHTML="";
   const user=STATE.user;
   const strengths=STATE.skills.map(s=>calcStrength(s));
   const avg=strengths.length?Math.round(strengths.reduce((a,b)=>a+b,0)/strengths.length):0;
   const screen=el("div",{className:"screen"});
-
-  // Avatar
   const avatar=el("div",{style:{textAlign:"center",marginBottom:"32px"}});
-  const av=el("div",{style:{width:"80px",height:"80px",borderRadius:"50%",background:`linear-gradient(135deg,${C.brand},#60A5FA)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"34px",margin:"0 auto 16px",boxShadow:"0 8px 24px rgba(37,99,235,.25)"}},user.name?.charAt(0).toUpperCase()||"U");
-  avatar.appendChild(av);
+  avatar.appendChild(el("div",{style:{width:"80px",height:"80px",borderRadius:"50%",background:`linear-gradient(135deg,${C.brand},#60A5FA)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"34px",margin:"0 auto 16px",boxShadow:"0 8px 24px rgba(37,99,235,.25)"}},user.name?.charAt(0).toUpperCase()||"U"));
   avatar.appendChild(el("h2",{style:{fontSize:"22px",fontWeight:"800",color:C.text}},user.name));
   avatar.appendChild(el("p",{style:{fontSize:"14px",color:C.text3,marginTop:"4px"}},user.email));
   screen.appendChild(avatar);
-
-  // Stats
   const grid=el("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px",marginBottom:"20px"}});
   [{l:"Total Skills",v:STATE.skills.length,i:"📚"},{l:"Avg Strength",v:`${avg}%`,i:"💪"},{l:"Strong",v:strengths.filter(s=>s>=70).length,i:"✅"},{l:"Need Review",v:strengths.filter(s=>s<40).length,i:"⚠️"}].forEach(x=>{
     const card=makeCard();const inner=el("div",{style:{padding:"20px 18px"}});
     inner.appendChild(el("div",{style:{fontSize:"26px",marginBottom:"8px"}},x.i));
-    inner.appendChild(el("div",{style:{fontSize:"26px",fontWeight:"800",color:C.text,letterSpacing:"-.5px"}},x.v));
+    inner.appendChild(el("div",{style:{fontSize:"26px",fontWeight:"800",color:C.text,letterSpacing:"-.5px"}},String(x.v)));
     inner.appendChild(el("div",{style:{fontSize:"11px",color:C.text3,marginTop:"3px"}},x.l));
     card.appendChild(inner);grid.appendChild(card);
   });
   screen.appendChild(grid);
-
-  // Study science
   const sciCard=makeCard({marginBottom:"16px"});const sciInner=el("div",{style:{padding:"22px 20px"}});
   sciInner.appendChild(el("p",{style:{fontSize:"14px",fontWeight:"700",color:C.text,marginBottom:"16px"}},"💡 Study Science"));
-  ["Tap 'Revise' to get AI-generated notes broken down by topic — no fluff, just what matters","Testing yourself is 2× more effective than re-reading","Review weak skills within 24h — that's when memory drops fastest"].forEach(t=>{
+  ["Tap 'Revise' to get notes broken down by topic — no fluff, just what matters","Testing yourself is 2× more effective than re-reading","Review weak skills within 24h — that's when memory drops fastest"].forEach(t=>{
     const row=el("div",{style:{display:"flex",gap:"12px",alignItems:"flex-start",marginBottom:"12px"}});
     row.appendChild(el("span",{style:{color:C.brand,fontSize:"15px",marginTop:"2px"}},"→"));
     row.appendChild(el("p",{style:{fontSize:"13px",color:C.text2,lineHeight:"1.65"}},t));
     sciInner.appendChild(row);
   });
   sciCard.appendChild(sciInner);screen.appendChild(sciCard);
-
   screen.appendChild(makeBtn("Sign Out","btn-secondary",()=>{STATE.user=null;STATE.skills=[];STATE.screen="dashboard";render();}));
   root.appendChild(screen);root.appendChild(makeBottomNav());
 }
-
-// ── Main render ────────────────────────────────────────────────────────────────
+  // ── Main render ────────────────────────────────────────────────────────────────
 function render(){
   if(!STATE.user){renderLogin();return;}
   switch(STATE.screen){
@@ -1127,7 +987,6 @@ function render(){
     default:renderDashboard();
   }
 }
-
 render();
 </script>
 </body>
